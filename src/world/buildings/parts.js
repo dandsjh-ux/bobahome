@@ -69,18 +69,18 @@ export function door(k, { x = 0, y = 0, z = 0, ry = 0, w = 1.15, h = 2.05, color
 // ---------- roofs
 /** Fat soft thatch, ridge along x. x0..z1 are the WALL lines; eave = wall top; rise = ridge above that. */
 export function thatch(k, { x0, x1, z0, z1, eave, rise, over = 0.5, gover = 0.42, g0 = gover, g1 = gover, th = 0.4, color = C.straw, dark = C.strawD, cap = true, seed = 1, capColor }) {
-  const zc = (z0 + z1) / 2, hw = (z1 - z0) / 2, H = hw + over, m = rise / hw, base = eave + rise, soft = (u) => Math.sqrt(u * u + 0.12) - 0.13, top = (u) => base + th * 1.05 - m * soft(u) + 0.16 * Math.pow(Math.abs(u) / H, 6), under = (u) => base - m * Math.abs(u) + 0.02;
+  const zc = (z0 + z1) / 2, hw = (z1 - z0) / 2, H = hw + over, m = rise / hw, base = eave + rise, e = Math.min(0.35, (0.5 * th) / m), soft = (u) => Math.sqrt(u * u + e * e) - e * 0.35, top = (u) => base + th * 1.05 - m * soft(u) + 0.16 * Math.pow(Math.abs(u) / H, 6), under = (u) => base - m * Math.abs(u) - 0.05;
   const N = 9, loop = []; for (let i = -N; i <= N; i++) { const s = i / N, u = Math.sign(s) * Math.pow(Math.abs(s), 0.85) * H; loop.push([u, top(u) + (Math.abs(i) % 2 ? 0.045 : -0.03) * (Math.abs(i) < 1 ? 0 : 1), Math.abs(i) % 2]); }
   loop.push([H + 0.07, top(H) - th * 0.45, 2], [H - 0.03, under(H) + 0.02, 3], [H * 0.5, under(H * 0.5), 3], [0, under(0), 3], [-H * 0.5, under(H * 0.5), 3], [-H + 0.03, under(H) + 0.02, 3], [-H - 0.07, top(H) - th * 0.45, 2]); loop.reverse();
   const L = x1 - x0 + g0 + g1, n = Math.max(4, Math.round(L / 0.42)), xs = [x0 - g0, x0 - g0 + 0.05]; for (let i = 1; i < n; i++) xs.push(x0 - g0 + 0.05 + (i / n) * (L - 0.1)); xs.push(x1 + g1 - 0.05, x1 + g1);
   const P = [], K = []; xs.forEach((x, i) => { const end = i === 0 || i === xs.length - 1, row = [], cr = []; loop.forEach(([u, y, t], j) => { const w = t < 3 ? (h1(i, j, seed) - 0.5) * 0.07 : 0, bow = 0.05 * Math.sin(i * 0.9 + seed); let yy = y + w + (t < 3 ? bow : 0); if (end && t < 2) yy -= 0.13; if (end && t === 2) yy -= 0.02; row.push([x, yy, zc + (end && t === 2 ? u * 0.985 : u)]); const st = h1(i, seed, 1), q = t === 3 ? mix(dark, '#7a5a34', 0.45) : mix(dark, color, (t === 1 ? 0.95 : 0.42) * 0.8 + st * 0.35 - (t === 2 ? 0.35 : 0)); cr.push(mix(q, '#fff0c0', 0.12 * h1(j, i, 9))); }); P.push(row); K.push(cr); });
-  k.grid(P, K, { closed: true }); const flat = loop.map(([u, y]) => [u, y - (y > under(u) + 0.1 ? 0.13 : 0)]); // ends
-  for (const [x, s] of [[x0 - g0, -1], [x1 + g1, 1]]) k.plate(flat.map(([u, y]) => [-u * s, y]), 0.02, { x: x - s * 0.005, z: zc, ry: s * HP, color: mix(dark, color, 0.55), bevel: 0, shade: 0.1 });
+  k.straw(P, K);
+  for (const [r, s] of [[0, -1], [P.length - 1, 1]]) k.plate(P[r].map(([, y, z]) => [-(z - zc) * s, y]), 0.01, { x: P[r][0][0] - s * 0.005, z: zc, ry: s * HP, color: mix(dark, color, 0.6), bevel: 0, shade: 0.1 });
   if (cap) ridgeCap(k, { x0: x0 - g0, x1: x1 + g1, zc, top, m, color: capColor || mix(dark, '#a8743a', 0.5), seed });
 }
 function ridgeCap(k, { x0, x1, zc, top, color, seed }) {
-  const L = x1 - x0, n = Math.max(6, Math.round(L / 0.3)) & ~1, P = [], K = []; for (let i = 0; i <= n; i++) { const x = x0 - 0.05 + ((L + 0.1) * i) / n, e = 0.62 + (i % 2 ? 0.26 : 0), row = [], cr = []; for (const [f, dy] of [[-1.02, 0.02], [-1, 0.1], [-0.55, 0.12], [-0.2, 0.14], [0.2, 0.14], [0.55, 0.12], [1, 0.1], [1.02, 0.02]]) { const u = f * e; row.push([x, top(u) + dy, zc + u]); cr.push(mix(color, C.straw, 0.25 + 0.3 * h1(i, f, seed))); } P.push(row.reverse()); K.push(cr); } k.grid(P, K);
-  for (const s of [-1, 1]) k.beam([x0, top(0.42) + 0.13, zc + s * 0.42], [x1, top(0.42) + 0.13, zc + s * 0.42], 0.06, { color: C.woodD });
+  const L = x1 - x0, n = Math.max(6, Math.round(L / 0.3)) & ~1, P = [], K = []; for (let i = 0; i <= n; i++) { const x = x0 - 0.05 + ((L + 0.1) * i) / n, e = 0.62 + (i % 2 ? 0.26 : 0), row = [], cr = []; for (const [f, dy] of [[-1.02, 0.02], [-1, 0.1], [-0.55, 0.12], [-0.2, 0.14], [0.2, 0.14], [0.55, 0.12], [1, 0.1], [1.02, 0.02]]) { const u = f * e; row.push([x, top(u) + dy, zc + u]); cr.push(mix(color, C.straw, 0.25 + 0.3 * h1(i, f, seed))); } P.push(row.reverse()); K.push(cr); } k.straw(P, K, false);
+  for (const s of [-1, 1]) k.beam([x0 + 0.08, top(0.42) + 0.12, zc + s * 0.42], [x1 - 0.08, top(0.42) + 0.12, zc + s * 0.42], 0.06, { color: C.woodD });
   for (let i = 0; i < n / 2; i++) for (const s of [-1, 1]) { const a = x0 + (L * (i + 0.15)) / (n / 2), b = x0 + (L * (i + 0.85)) / (n / 2); k.beam([a, top(0.62) + 0.13, zc + s * 0.62], [b, top(0.3) + 0.14, zc + s * 0.3], 0.04, { color: C.wood, round: 0 }); }
 }
 /** Rows of tiles up a curve. prof(t 0..1) → [out, y] from eave to ridge, measured from the ridge line, facing +z; span(t) → [xa, xb]. */
