@@ -23,13 +23,13 @@ export class Flock {
       let a = 0, b = 0; const { n, sph, m, c, d, k, A, B } = K, nearR = K.near * detail, max = K.max * (B ? 1 : detail > 0.8 ? 1 : 0.72), Am = A.instanceMatrix.array, Ac = A.geometry.attributes.iCol.array, Ad = A.geometry.attributes.iDat.array, Bm = B?.instanceMatrix.array, Bc = B?.geometry.attributes.iCol.array, Bd = B?.geometry.attributes.iDat.array;
       for (let i = 0; i < n; i++) {
         const j = i * 4; if (!d[j]) continue; const x = sph[j], y = sph[j + 1], z = sph[j + 2], r = sph[j + 3], dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; if (d2 > max * max) continue;
-        const fx = x - focus.x, fz = z - focus.z, f2 = fx * fx + fz * fz, shade = K.cast && f2 < 484; if (!shade) { let out = false; for (let q = 0; q < 5; q++) { const P = pl[q]; if (P.normal.x * x + P.normal.y * y + P.normal.z * z + P.constant < -r) { out = true; break; } } if (out) continue; }
+        const fx = x - focus.x, fz = z - focus.z, f2 = fx * fx + fz * fz, shade = K.cast && f2 < 340; if (!shade) { let out = false; for (let q = 0; q < 5; q++) { const P = pl[q]; if (P.normal.x * x + P.normal.y * y + P.normal.z * z + P.constant < -r) { out = true; break; } } if (out) continue; }
         // melt trees that stand between the camera and the bear
         let want = 1; if (K.fade && hide) { const dy = y - cy, t = (dx * bx + dy * by + dz * bz) / (bl * bl), dc = Math.hypot(dx, dy, dz); if (t < 0.97 && dc < bl + 3) { const ox = dx - bx * t, oy = dy - by * t, oz = dz - bz * t, off = Math.hypot(ox, oy * 0.8, oz); if ((t > -0.1 && off < r * 0.95 + 0.5 * (1 - t)) || dc < r + 1.4) want = 0.0; } }
         if (k[i] !== want) k[i] = clamp(k[i] + (want > k[i] ? dt : -dt) * 4.5);
-        const D = Math.sqrt(d2); let near = 1; if (B) near = 1 - clamp((D - nearR) / 4);
-        if (near > 0) { const o = a++; Am.set(m.subarray(i * 16, i * 16 + 16), o * 16); Ac[o * 3] = c[i * 3]; Ac[o * 3 + 1] = c[i * 3 + 1]; Ac[o * 3 + 2] = c[i * 3 + 2]; Ad[o * 4] = Math.min(near, 1) * (0.1 + 0.9 * k[i]); Ad[o * 4 + 1] = d[j + 1]; Ad[o * 4 + 2] = d[j + 2]; Ad[o * 4 + 3] = d[j + 3]; }
-        if (B && near < 1) { const o = b++; Bm.set(m.subarray(i * 16, i * 16 + 16), o * 16); Bc[o * 3] = c[i * 3]; Bc[o * 3 + 1] = c[i * 3 + 1]; Bc[o * 3 + 2] = c[i * 3 + 2]; Bd[o * 4] = near > 0 ? near - 1 : 1; Bd[o * 4 + 1] = d[j + 1]; Bd[o * 4 + 2] = d[j + 2]; Bd[o * 4 + 3] = d[j + 3]; }
+        const D = Math.sqrt(d2); let near = 1; if (B) near = 1 - clamp((D - nearR) / 0.7);
+        if (near > 0) { const o = a++; Am.set(m.subarray(i * 16, i * 16 + 16), o * 16); Ac[o * 3] = c[i * 3]; Ac[o * 3 + 1] = c[i * 3 + 1]; Ac[o * 3 + 2] = c[i * 3 + 2]; Ad[o * 4] = Math.min(near, 1) * k[i]; Ad[o * 4 + 1] = d[j + 1]; Ad[o * 4 + 2] = d[j + 2]; Ad[o * 4 + 3] = d[j + 3]; }
+        if (B && near < 1) { const o = b++; Bm.set(m.subarray(i * 16, i * 16 + 16), o * 16); Bc[o * 3] = c[i * 3]; Bc[o * 3 + 1] = c[i * 3 + 1]; Bc[o * 3 + 2] = c[i * 3 + 2]; Bd[o * 4] = near > 0 ? near - 1 : 1; Bd[o * 4 + 1] = d[j + 3] ? 0.8 : d[j + 1]; Bd[o * 4 + 2] = d[j + 2]; Bd[o * 4 + 3] = d[j + 3]; }
       }
       push(A, a); if (B) push(B, b);
     }

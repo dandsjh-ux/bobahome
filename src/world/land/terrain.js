@@ -65,7 +65,7 @@ export function makeGround() {
     g=mix(g,g*.83,smoothstep(-.5,-.1,e)*(1.-eOn)); g=mix(g,ea,eOn);
     // cobbles: warm, uneven, with grass creeping into the gaps at the edge
     float c=sdfOf(m1.g)+wig*.62; vec4 st=texture2D(tStone,(p+vec2(far2.g,dB.g)*.5)*.2); float cEdge=smoothstep(-.02,.5,c); float stone=smoothstep(.12,.4,st.r)*step(.5-cEdge*.62,st.g+.08*st.r);
-    vec3 co=mix(vec3(.62,.545,.49),vec3(.80,.73,.65),st.g); co=mix(co,vec3(.66,.63,.70),step(.72,fract(st.g*7.3))*.6); co*=.66+.68*st.b; co*=1.+(dA.r-.5)*.16; vec3 gap=mix(mix(vec3(.46,.38,.31),uGC*.8,.45),g,1.-cEdge);
+    vec3 co=mix(vec3(.52,.45,.39),vec3(.71,.63,.54),st.g); co=mix(co,vec3(.57,.54,.60),step(.72,fract(st.g*7.3))*.6); co*=.66+.68*st.b; co*=1.+(dA.r-.5)*.16; vec3 gap=mix(mix(vec3(.46,.38,.31),uGC*.8,.45),g,1.-cEdge);
     float cOn=smoothstep(-.1,.02,c); g=mix(g,mix(gap,co,stone),cOn);
     // sand, damp near the water, with wind ripples
     float s=sdfOf(m1.b)+wig*.95, sOn=smoothstep(-.16,.16,s); vec3 sa=mix(vec3(.93,.80,.57),vec3(.985,.895,.70),smoothstep(.3,.72,far2.g+dab*.22)); sa*=.955+.085*texture2D(tStone,mat2(.94,.34,-.34,.94)*p*.105).a+(dC.r-.5)*.07; sa=mix(sa,vec3(1.,.96,.87),smoothstep(.55,.9,dA.b)*.35*close);
@@ -80,7 +80,7 @@ export function makeGround() {
     // rain darkens, puddles shine
     float pud=smoothstep(.60,.72,far2.g+wig*.15)*max(eOn,cOn)*uWet; g*=1.-.20*uWet; g=mix(g,mix(uSkyH,uSkyT,.35)*(uAmb+.25*uSunC)*.95+.04*sin(uTime*3.+p.x*9.)*uRain,pud*.62);
     // snow settles in drifts: thin on trodden paths, deep on lawns
-    float trod=max(eOn,cOn)*.62+bed*.2; float sn=smoothstep(0.,.28,uSnow*1.42-trod*.72-(1.-far2.g)*.34-dB.r*.2-.05-m2.g*.12+max(0.,normalize(vWN).y-.9)*.3); vec3 sc=mix(vec3(.86,.91,.985),vec3(.985,.99,1.),smoothstep(.36,.62,far2.g+dab*.18)); sc=mix(sc,vec3(.80,.86,.97),trod*.55); sc*=1.-.16*m2.g; float gl=step(.985,fract(dC.r*31.+dA.g*17.))*close; sc+=gl*.12*(.5+.5*sin(uTime*2.+dA.g*90.))*uDay; float sOff=bed>.5&&vWP.y<-.16?0.:1.; g=mix(g,sc,sn*sOff*(1.-smoothstep(-.12,-.02,-wash)*step(70.,p.y)*0.)*(p.y>76.?smoothstep(.1,.6,wash):1.));
+    float trod=max(eOn,cOn)*.62+bed*.2; float sn=smoothstep(0.,.28,uSnow*1.42-trod*.72-(1.-far2.g)*.34-dB.r*.2-.05-m2.g*.12+max(0.,normalize(vWN).y-.9)*.3); vec3 sc=mix(vec3(.86,.91,.985),vec3(.985,.99,1.),smoothstep(.36,.62,far2.g+dab*.18)); sc=mix(sc,g*.42+vec3(.46,.48,.53),min(trod*1.15,1.)*.75); sc*=1.-.16*m2.g; float gl=step(.985,fract(dC.r*31.+dA.g*17.))*close; sc+=gl*.12*(.5+.5*sin(uTime*2.+dA.g*90.))*uDay; float sOff=bed>.5&&vWP.y<-.16?0.:1.; g=mix(g,sc,sn*sOff*(1.-smoothstep(-.12,-.02,-wash)*step(70.,p.y)*0.)*(p.y>76.?smoothstep(.1,.6,wash):1.));
     // slow cloud shadows, and northern lights falling on the snow
     float cl=texture2D(tDab,p*.0065+vec2(uTime*.0016,uTime*.0007)).g; g*=1.-.13*uCloud*smoothstep(.5,.72,cl)*uDay;
     float au=texture2D(tDab,vec2(p.x*.012+uTime*.004,p.y*.004)).g; g+=uAurora*(vec3(.10,.42,.30)*smoothstep(.45,.75,au)+vec3(.26,.12,.40)*smoothstep(.45,.75,1.-au))*(.25+.75*sn);

@@ -29,12 +29,12 @@ export default {
     bakeMaps(trees, hedges.list, G.quality.name === 'light'); this.ground = makeGround(); out.add(this.ground); this.grass = new Grass();
     // --- everything that grows, in as few draw calls as possible
     const flock = (this.flock = new Flock(out)), bark = leafMat('tree', leaf, { keepTrunk: 1 }), birch = leafMat('birch', leaf, { keepTrunk: 1, birch: 1 }), wil = leafMat('willow', leaf, { keepTrunk: 1, strand: 1 }), hed = leafMat('hedge', leaf, { peek: 1, sway: 'float bend=h*h*.004;' }), low = leafMat('low', leaf, { part: 1, peek: 1, sway: 'float bend=h*h*.14+h*.012;' }), still = leafMat('still', leaf, { sway: 'float bend=0.;', snowLo: '.35', snowHi: '.7' });
-    for (const id of TREES) { const t = makeTree(id), m = id === 'birch' ? birch : id === 'willow' ? wil : bark; flock.kind(id, { geo: t.geo, far: t.far, mat: m.mat, depth: m.depth, items: trees.filter((q) => q.id === id), near: 25, r: t.r, h: t.h, cast: true, fade: true, max: 150 }); }
+    for (const id of TREES) { const t = makeTree(id), m = id === 'birch' ? birch : id === 'willow' ? wil : bark; flock.kind(id, { geo: t.geo, far: t.far, mat: m.mat, depth: m.depth, items: trees.filter((q) => q.id === id), near: 29, r: t.r, h: t.h, cast: true, fade: true, max: 150 }); }
     const of = (...ids) => plants.filter((p) => ids.includes(p.id)); const mesh = (id, geo, items, m, o) => flock.kind(id, { geo, mat: m.mat, depth: m.depth, items, ...o });
     flock.kind('hedge', { geo: makeHedge(true), far: makeHedge(false), mat: hed.mat, depth: hed.depth, items: hedges.list, near: 24, r: 1.35, h: 0.6, cast: true, max: 110 });
     flock.kind('bush', { geo: makeBush(true), far: makeBush(false), mat: hed.mat, depth: hed.depth, items: of('bush'), near: 22, r: 1, h: 0.4, cast: true, max: 90 });
     const fl = of('flower'), r = rng('petals'); for (const p of fl) { const wood = p.c === 'wood'; p.kind = wood ? (r() < 0.82 ? 'bell' : 'daisy') : p.c === 'clearing' ? (r() < 0.5 ? 'bell' : 'daisy') : r() < 0.6 ? 'daisy' : r() < 0.85 ? 'cup' : 'bell'; p.hue = Math.floor(r() * 3); }
-    for (const id of ['daisy', 'cup', 'bell']) mesh(id, small[id](), fl.filter((p) => p.kind === id), low, { r: 0.4, h: 0.15, max: 34 });
+    for (const id of ['daisy', 'cup', 'bell']) mesh(id, small[id](), fl.filter((p) => p.kind === id).map((p) => ({ ...p, s: p.s * 1.45 })), low, { r: 0.55, h: 0.2, max: 36 });
     mesh('fern', small.fern(), of('fern'), low, { r: 0.7, h: 0.2, max: 38 }); mesh('reed', small.reed(), of('reed'), low, { r: 1, h: 0.6, max: 46 }); mesh('marram', small.marram(), of('marram'), low, { r: 0.8, h: 0.3, max: 48 });
     mesh('shroom', small.shroom(), of('shroom'), still, { r: 0.3, h: 0.1, max: 34 }); mesh('rock', small.rock(), of('rock'), still, { r: 0.7, h: 0.2, cast: true, max: 80 }); mesh('pebbles', small.pebbles(), of('pebbles'), still, { r: 0.7, h: 0, max: 34 });
     // --- the walk grid
@@ -81,7 +81,7 @@ export default {
     U.uWet.value += clamp((T.wet && rain > 0.2 ? 1 : 0) - U.uWet.value, -dt * 0.006, dt * 0.1); if (W === 'snow') U.uSnow.value = this.snowOn(T.day) * lerp(0.86, 1, clamp((T.min - 360) / 480)); U.uWind.value = sky.wx.wind * (0.8 + 0.25 * Math.sin(U.uTime.value * 0.21) + 0.15 * Math.sin(U.uTime.value * 0.53));
     const c = G.cam, t = c.taken || { x: c.pos.x, y: c.pos.y, z: c.pos.z, yaw: c.yaw, dist: c.dist }, ahead = Math.min(6, t.dist * 0.45); L.uFocus.value.set(t.x - Math.sin(t.yaw) * ahead, G.world.out.visible ? Math.max(0, t.y - 0.8) : 0, t.z - Math.cos(t.yaw) * ahead);
     sky.update(dt); if (!G.world.out.visible) return; const P = G.player; L.uLine.value.set(P.pos.x, P.pos.y + 0.7, P.pos.z, c.taken || P.loc !== 'out' ? 0 : 1);
-    this.weather.update(dt, sky); this.life.update(dt, sky); this.water.update(t); this.places.shafts.visible = t.x < -8; this.flock.update(G.camera, L.uFocus.value, dt, this.detail);
+    this.weather.update(dt, sky); this.life.update(dt, sky); this.water.update(t); this.places.shafts.visible = t.x < -8; this.flock.update(G.camera, L.uFocus.value, dt, this.detail * (1 - 0.3 * sky.place));
   },
   // ---------------------------------------------------------------- for everybody else
   /** Rings on any water. */

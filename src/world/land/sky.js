@@ -8,14 +8,14 @@ const C = (h) => new THREE.Color(h);
 const set = (top, hor, sun, sunI, sky, gnd, hemi) => ({ top: C(top), hor: C(hor), sun: C(sun), sunI, sky: C(sky), gnd: C(gnd), hemi });
 /** For each season: the middle of the day and the golden hour. Dawn, dusk and night are tinted from these. */
 const DAY = [
-  { noon: set('#7fc8ee', '#cfeaf3', '#fff2d2', 2.35, '#dcefff', '#bcd69a', 1.72), gold: set('#a9c5e4', '#ffdcb8', '#ffc27a', 2.25, '#e8dcf0', '#d4b98a', 1.45) },
-  { noon: set('#4fb4ea', '#b4e2f6', '#fff0c4', 2.6, '#d2ecff', '#a8d080', 1.62), gold: set('#8fb6e6', '#ffd39a', '#ffb45e', 2.5, '#f0dcd8', '#d6b070', 1.4) },
-  { noon: set('#9cc9e2', '#f4dfb4', '#ffe6b4', 2.3, '#f3ead8', '#dcae72', 1.6), gold: set('#b9b3cf', '#ffc68c', '#ffa653', 2.35, '#f0d6c6', '#d29a62', 1.35) },
-  { noon: set('#9fc4e6', '#dfeaf5', '#fff0dc', 1.75, '#dbe8fb', '#cfdcf0', 1.72), gold: set('#8f9fd0', '#ffd6c0', '#ffbe92', 1.7, '#cfd4f2', '#c7c4dc', 1.4) },
+  { noon: set('#7fc8ee', '#cfeaf3', '#fff2d2', 2.35, '#dcefff', '#bcd69a', 1.72), gold: set('#a9c5e4', '#ffdcb8', '#ffcb8c', 2.75, '#e8dcf0', '#d4b98a', 1.6) },
+  { noon: set('#4fb4ea', '#b4e2f6', '#fff0c4', 2.6, '#d2ecff', '#a8d080', 1.62), gold: set('#8fb6e6', '#ffd39a', '#ffc27a', 3.05, '#f0dcd8', '#d6b98a', 1.62) },
+  { noon: set('#9cc9e2', '#f4dfb4', '#ffe6b4', 2.3, '#f3ead8', '#dcae72', 1.6), gold: set('#b9b3cf', '#ffc68c', '#ffb872', 2.7, '#f0d6c6', '#d2a478', 1.5) },
+  { noon: set('#9fc4e6', '#dfeaf5', '#fff0dc', 1.75, '#dbe8fb', '#cfdcf0', 1.72), gold: set('#8f9fd0', '#ffd6c0', '#ffc8a2', 1.95, '#cfd4f2', '#c7c4dc', 1.4) },
 ];
-const DAWN = [set('#9fb2dd', '#ffd9cf', '#ffc9a8', 1.3, '#d6d4f2', '#c2b7a8', 1.4), set('#9db6e2', '#ffdcc0', '#ffc79a', 1.45, '#dcd8f0', '#c4b898', 1.4), set('#a7aed2', '#ffd2b4', '#ffba8a', 1.35, '#dcd0e2', '#c8a886', 1.35), set('#8595c8', '#f3cfd6', '#ffc6b8', 1.05, '#c4cdf0', '#b6bcd8', 1.35)];
+const DAWN = [set('#9fb2dd', '#ffd9cf', '#ffd2b4', 1.85, '#dcdcf4', '#c2bfa8', 1.62), set('#9db6e2', '#ffdcc0', '#ffd0a8', 1.95, '#dedef4', '#c4be98', 1.6), set('#a7aed2', '#ffd2b4', '#ffc69c', 1.8, '#e0d6e4', '#c8ae90', 1.55), set('#8595c8', '#f3cfd6', '#ffc6b8', 1.05, '#c4cdf0', '#b6bcd8', 1.35)];
 const DUSK = [set('#4d63ab', '#d9a9c4', '#c9a0c8', 0.7, '#a9b0e8', '#8e88b0', 1.42), set('#4668b4', '#e9ad9f', '#d6a0a8', 0.75, '#aab6ec', '#8f8aac', 1.42), set('#5a5f9f', '#e59f86', '#d49a90', 0.7, '#b0aadc', '#96849c', 1.38), set('#4b5d8c', '#8f9fd2', '#a9b2e6', 0.65, '#9fb2ea', '#8c9acb', 1.5)];
-const NIGHT = [set('#16275c', '#3b5698', '#b4c8ff', 1.12, '#6f8be0', '#44579a', 1.34), set('#132a66', '#3a60a8', '#b8ccff', 1.16, '#6f92e6', '#42609c', 1.34), set('#1b2456', '#4a558f', '#bcc6fa', 1.1, '#7a88d6', '#4e5590', 1.34), set('#1a2c5e', '#506cab', '#c4d4ff', 1.16, '#7c97e2', '#5f74b4', 1.36)];
+const NIGHT = [set('#16275c', '#3b5698', '#b4c8ff', 1.12, '#6f8be0', '#4a5f9e', 1.55), set('#132a66', '#3a60a8', '#b8ccff', 1.16, '#6f92e6', '#4a68a2', 1.6), set('#1b2456', '#4a558f', '#bcc6fa', 1.1, '#7a88d6', '#565e98', 1.55), set('#1a2c5e', '#506cab', '#c4d4ff', 1.16, '#7c97e2', '#5f74b4', 1.36)];
 const GREY = set('#8fa3b4', '#c3ced6', '#e6edf2', 1.0, '#d3dfe8', '#aab4a8', 1.72), STORM = set('#5d6c86', '#8f9fb2', '#c6d2e4', 0.8, '#aebccf', '#87928c', 1.6), SNOWY = set('#a9b9d2', '#dde6f0', '#eef3fb', 1.05, '#dfe8f6', '#cfd9ea', 1.8), MIST = set('#b9c9d8', '#dfe7ec', '#f4f1ea', 1.0, '#e2e9ef', '#c8cfd0', 1.72), HAZE = set('#9cc6dc', '#ffe6bb', '#ffe2a6', 2.35, '#fbeed2', '#d9c287', 1.66);
 /** What each kind of weather does: [paint, how much, shadow strength, clouds, fog start, fog end, wind] */
 const WX = { sun: [null, 0, 1, 0.42, 46, 172, 0.28], breeze: [null, 0, 0.95, 0.75, 46, 172, 0.95], haze: [HAZE, 0.62, 0.72, 0.15, 20, 122, 0.12], rain: [GREY, 0.8, 0.22, 1, 24, 112, 0.5], storm: [STORM, 0.88, 0.14, 1, 20, 96, 1], snow: [SNOWY, 0.76, 0.3, 0.95, 20, 92, 0.34], fog: [MIST, 0.82, 0.2, 0.9, 7, 52, 0.08] };
@@ -24,6 +24,7 @@ const cur = set('#fff', '#fff', '#fff', 1, '#fff', '#fff', 1), tmp = set('#fff',
 const mixIn = (a, b, t) => { if (t <= 0) return; for (const k of ['top', 'hor', 'sun', 'sky', 'gnd']) a[k].lerp(b[k], t); a.sunI = lerp(a.sunI, b.sunI, t); a.hemi = lerp(a.hemi, b.hemi, t); };
 const copy = (a, b) => { for (const k of ['top', 'hor', 'sun', 'sky', 'gnd']) a[k].copy(b[k]); a.sunI = b.sunI; a.hemi = b.hemi; };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
+const LAMP = [C('#fff0d8'), C('#ffd9a6'), C('#fff6e8'), C('#e9c9b0'), C('#d9b99a'), C('#a8806c')], FLASH = C('#e8ecff'), WOODSKY = ['#d2f0cc', '#d2f0cc', '#f0dcb0', '#d4e0f8'].map(C), WOODFOG = ['#b9dcae', '#8fc48c', '#e0b878', '#c3d2e8'].map(C);
 const CAVE = C('#54433d'), CAVE_N = C('#2f2838');
 
 export class Sky {
@@ -80,11 +81,11 @@ export class Sky {
     // --- lights
     this.flash = Math.max(0, this.flash - dt * 1.7); const fl = smooth(this.flash); L.uFlash.value = fl; const sun = this.sun, hem = this.hemi;
     if (this.indoor) {
-      const lamp = d; sun.color.set('#fff0d8').lerp(C('#ffd9a6'), lamp); sun.intensity = lerp(1.55, 0.95, lamp); hem.color.set('#fff6e8').lerp(C('#e9c9b0'), lamp); hem.groundColor.set('#d9b99a').lerp(C('#a8806c'), lamp); hem.intensity = lerp(1.85, 1.5, lamp); this.dir.set(0.42, 1, 0.55).normalize(); sun.shadow.intensity = 0.7; G.scene.background.copy(CAVE).lerp(CAVE_N, d); G.scene.fog.near = 200; G.scene.fog.far = 400; G.scene.fog.color.copy(G.scene.background);
+      const lamp = d; sun.color.copy(LAMP[0]).lerp(LAMP[1], lamp); sun.intensity = lerp(1.55, 0.95, lamp); hem.color.copy(LAMP[2]).lerp(LAMP[3], lamp); hem.groundColor.copy(LAMP[4]).lerp(LAMP[5], lamp); hem.intensity = lerp(1.85, 1.5, lamp); this.dir.set(0.42, 1, 0.55).normalize(); sun.shadow.intensity = 0.7; G.scene.background.copy(CAVE).lerp(CAVE_N, d); G.scene.fog.near = 200; G.scene.fog.far = 400; G.scene.fog.color.copy(G.scene.background);
     } else {
-      sun.color.copy(cur.sun); sun.intensity = sunI * (1 - 0.16 * wd); hem.color.copy(cur.sky); hem.groundColor.copy(cur.gnd); if (wd > 0.01) { hem.color.lerp(C(s === 2 ? '#f0dcb0' : s === 3 ? '#d4e0f8' : '#d2f0cc').multiply(cur.sky).multiplyScalar(1.08), wd * 0.6); } hem.intensity = hemi * (1 - 0.05 * wd) * (1 + 0.55 * fl); if (L.uAurora.value > 0.01) { const t = 0.5 + 0.5 * Math.sin(U.uTime.value * 0.16); hem.color.lerp(v3c(0.45 + 0.35 * t, 0.95 - 0.3 * t, 0.85), L.uAurora.value * 0.22); }
+      sun.color.copy(cur.sun); sun.intensity = sunI * (1 - 0.16 * wd); hem.color.copy(cur.sky); hem.groundColor.copy(cur.gnd); if (wd > 0.01) { hem.color.lerp(_w.copy(WOODSKY[s]).multiply(cur.sky).multiplyScalar(1.08), wd * 0.6); } hem.intensity = hemi * (1 - 0.05 * wd) * (1 + 0.55 * fl); if (L.uAurora.value > 0.01) { const t = 0.5 + 0.5 * Math.sin(U.uTime.value * 0.16); hem.color.lerp(v3c(0.45 + 0.35 * t, 0.95 - 0.3 * t, 0.85), L.uAurora.value * 0.22); }
       sun.shadow.intensity = lerp(0.12, 0.86, q.shadow) * (0.3 + 0.7 * cross) * (moon ? 0.7 : 1);
-      const fc = G.scene.fog.color.copy(cur.hor); if (wd > 0.01) fc.lerp(C(['#b9dcae', '#8fc48c', '#e0b878', '#c3d2e8'][s]).multiplyScalar(lerp(1, 0.34, d)), wd * 0.42 * (1 - 0.5 * q.grey)); if (d > 0.3) fc.lerp(cur.top, 0.18 * d); fc.lerp(C('#e8ecff'), fl * 0.35); G.scene.fog.near = lerp(q.fa, q.fa * 0.62, wd) * lerp(1, 0.8, d) - 4 * m; G.scene.fog.far = lerp(q.fb, Math.min(q.fb, 105), wd) * lerp(1, 0.86, d) - 22 * m; G.scene.background.copy(fc);
+      const fc = G.scene.fog.color.copy(cur.hor); if (wd > 0.01) fc.lerp(_w.copy(WOODFOG[s]).multiplyScalar(lerp(1, 0.34, d)), wd * 0.42 * (1 - 0.5 * q.grey)); if (d > 0.3) fc.lerp(cur.top, 0.18 * d); fc.lerp(FLASH, fl * 0.35); G.scene.fog.near = lerp(q.fa, q.fa * 0.62, wd) * lerp(1, 0.8, d) - 4 * m; G.scene.fog.far = lerp(q.fb, Math.min(q.fb, 105), wd) * lerp(1, 0.86, d) - 22 * m; G.scene.background.copy(fc);
       L.uFogC.value.copy(fc); L.uFogA.value = G.scene.fog.near; L.uFogB.value = G.scene.fog.far;
       this.dU.uHill.value.set(['#8fbf6e', '#5fa860', '#c98f4a', '#c9d6ea'][s]).multiplyScalar(lerp(1, 0.22, d)); this.dU.uHill2.value.set(['#a9cfb0', '#86bcaa', '#c9a88a', '#b9c8e4'][s]).multiplyScalar(lerp(1, 0.26, d)); this.dU.uSunCol.value.copy(cur.sun); const cp = G.camera.position; this.dU.uSeaDir.value = clamp((cp.z - 56) / 26) * clamp((cp.x - 60) / 24);
     }
@@ -99,4 +100,4 @@ export class Sky {
     v3.set(e[0] * a + e[4] * b + e[8] * cc, e[1] * a + e[5] * b + e[9] * cc, e[2] * a + e[6] * b + e[10] * cc); this.sun.target.position.copy(v3); this.sun.position.copy(v3).addScaledVector(this.dir, 40); this.sun.target.updateMatrixWorld();
   }
 }
-const _c = new THREE.Color(); const v3c = (r, g, b) => _c.setRGB(r, g, b);
+const _c = new THREE.Color(), _w = new THREE.Color(); const v3c = (r, g, b) => _c.setRGB(r, g, b);
