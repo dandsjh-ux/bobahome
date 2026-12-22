@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { clamp, damp, dampAng, ease } from './util.js';
 export class Cam {
   constructor(G) { this.G = G; this.yaw = 0; this.pitch = 0.72; this.dist = 9; this.want = { yaw: 0, pitch: 0.72, dist: 9 }; this.pos = new THREE.Vector3(24, 0, 30); this.fov = 42; this.occluders = []; this.taken = null; this.lim = { min: 4, max: 14, pmin: 0.3, pmax: 1.25 }; this.lift = 0.85; }
-  zoom(d) { if (this.taken) return; this.want.dist = clamp(this.want.dist + d, this.lim.min, this.lim.max); }
-  drag(dx, dy) { if (this.taken) return; this.want.yaw -= dx * 0.0055; this.want.pitch = clamp(this.want.pitch + dy * 0.004, this.lim.pmin, this.lim.pmax); if (this.lim.yaw) this.want.yaw = clamp(this.want.yaw, this.lim.yaw[0], this.lim.yaw[1]); }
+  zoom(d) { if (this.taken) { if (this.free) this.taken.dist = clamp(this.taken.dist + d, this.free.min, this.free.max); return; } this.want.dist = clamp(this.want.dist + d, this.lim.min, this.lim.max); }
+  drag(dx, dy) { if (this.taken) { if (this.free) { this.taken.yaw -= dx * 0.0055; this.taken.pitch = clamp(this.taken.pitch + dy * 0.004, this.free.pmin, this.free.pmax); } return; } this.want.yaw -= dx * 0.0055; this.want.pitch = clamp(this.want.pitch + dy * 0.004, this.lim.pmin, this.lim.pmax); if (this.lim.yaw) this.want.yaw = clamp(this.want.yaw, this.lim.yaw[0], this.lim.yaw[1]); }
   /** Rooms pass {min,max,pmin,pmax,dist,yaw:[a,b],pitch}; null goes back to outdoors. */
   limits(l) { const d = { min: 4, max: 14, pmin: 0.3, pmax: 1.25, dist: 9, pitch: 0.72 }; this.lim = { ...d, ...(l || {}) }; this.want.dist = this.dist = this.lim.dist; this.want.pitch = this.pitch = this.lim.pitch; if (this.lim.yaw) this.want.yaw = this.yaw = (this.lim.yaw[0] + this.lim.yaw[1]) / 2; }
   /** Glide to look at a point. shot({x,y,z,yaw,pitch,dist}, seconds) → Promise. Holds until release(). */
