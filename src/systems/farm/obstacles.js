@@ -1,5 +1,5 @@
 // What the valley has grown over the homestead: long grass, brambles, stones, wood, boulders, old walls and giant roots.
-import { PK, polar } from './shapes.js';
+import { PK, FarPK, polar } from './shapes.js';
 import { FM } from './mats.js';
 import { rng } from '../../core/util.js';
 
@@ -115,5 +115,5 @@ const MODEL = {
 };
 /** Register every look with the pool. */
 export function defObstacles(pool) {
-  for (const [id, o] of Object.entries(OBS)) for (let v = 0; v < o.looks; v++) pool.def(`ob_${id}${v}`, () => { const k = new PK(); MODEL[id](k, v); return { geo: k.geo(), mat: id === 'grass' ? FM.wild : o.leafy ? FM.stiff : FM.solid, cast: id !== 'grass' }; });
+  for (const [id, o] of Object.entries(OBS)) for (let v = 0; v < o.looks; v++) pool.def(`ob_${id}${v}`, () => { const k = new PK(), f = new FarPK(); MODEL[id](k, v); MODEL[id](f, v); return { geo: k.geo(), far: f.geo(), mat: id === 'grass' ? FM.wild : o.leafy ? FM.stiff : FM.solid, cast: id !== 'grass' }; });
 }

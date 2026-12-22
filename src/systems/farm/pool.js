@@ -2,14 +2,16 @@
 // that stand on plots the camera can see. Copies can wobble and pop without rebuilding anything.
 import * as THREE from 'three';
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _box = new THREE.Box3(), _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _c = new THREE.Color();
-const plotOf = (x, z) => (x < 0 || z < 0 || x >= 64 || z >= 64 ? 16 : Math.floor(z / 16) * 4 + Math.floor(x / 16));
+// Eight-metre patches: 64 of them, and one more for anything outside the homestead.
+const PATCH = 8, SIDE = 8, OUT = SIDE * SIDE, NEAR = 17, FAR = 40;
+const plotOf = (x, z) => (x < 0 || z < 0 || x >= 64 || z >= 64 ? OUT : Math.floor(z / PATCH) * SIDE + Math.floor(x / PATCH));
 export class Pool {
-  constructor(G, group) { this.G = G; this.group = group; this.types = new Map(); this.items = new Map(); this.vis = new Uint8Array(17).fill(1); this.defs = {}; }
-  /** make: () => ({geo, mat, cast, receive, tint}) called the first time the type is used. */
+  constructor(G, group) { this.G = G; this.group = group; this.types = new Map(); this.items = new Map(); this.vis = new Uint8Array(OUT + 1).fill(1); this.defs = {}; }
+  /** make: () => ({geo, far?, mat, cast, receive, tint}); far is a lighter shape for patches a long way off, called the first time the type is used. */
   def(type, make) { this.defs[type] = make; }
   has(id) { return this.items.has(id); }
   _type(name) {
-    let t = this.types.get(name); if (t) return t; const d = this.defs[name](); t = { name, ...d, items: new Set(), mesh: null, cap: 0, dirty: true }; this.types.set(name, t); return t;
+    let t = this.types.get(name); if (t) return t; const d = this.defs[name](); t = { name, ...d, items: new Set(), mesh: null, fmesh: null, cap: 0, dirty: true }; this.types.set(name, t); return t;
   }
   _mat(o, out) { const s = o.s ?? 1; _s.set(s * (o.sx ?? 1), s * (o.sy ?? 1), s * (o.sz ?? o.sx ?? 1)); return out.compose(_p.set(o.x, o.y ?? 0, o.z), _q.setFromEuler(_e.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ')), _s); }
   /** Place or replace a copy. o: {x,y,z,ry,s,sx,sy,tint:'#hex'} */
@@ -23,20 +25,20 @@ export class Pool {
   /** Change a copy for a moment: k holds offsets {dx,dy,dz,rx,rz,ry,s,sx,sy}. pose(id) puts it back. */
   pose(id, k) { const it = this.items.get(id); if (!it) return; const o = it.o; if (k) this._mat({ x: o.x + (k.dx || 0), y: (o.y || 0) + (k.dy || 0), z: o.z + (k.dz || 0), rx: (o.rx || 0) + (k.rx || 0), ry: (o.ry || 0) + (k.ry || 0), rz: (o.rz || 0) + (k.rz || 0), s: (o.s ?? 1) * (k.s ?? 1), sx: (o.sx ?? 1) * (k.sx ?? 1), sy: (o.sy ?? 1) * (k.sy ?? 1) }, _m); else this._mat(o, _m); _m.toArray(it.m); this._write(it); }
   tint(id, r, g, b) { const it = this.items.get(id); if (!it || !it.c) return; it.c[0] = r; it.c[1] = g; it.c[2] = b; this._write(it); }
-  _write(it) { const t = it.type; if (t.dirty || it.i < 0 || !t.mesh) { return; } t.mesh.instanceMatrix.array.set(it.m, it.i * 16); t.mesh.instanceMatrix.needsUpdate = true; if (t.tint) { t.mesh.instanceColor.array.set(it.c, it.i * 3); t.mesh.instanceColor.needsUpdate = true; } }
-  _build(t) {
-    t.dirty = false; if (!t.mesh || t.items.size > t.cap) {
-      if (t.mesh) { t.mesh.removeFromParent(); t.mesh.dispose(); } t.cap = Math.max(16, Math.ceil(t.items.size * 1.4)); const m = (t.mesh = new THREE.InstancedMesh(t.geo, t.mat, t.cap)); m.castShadow = t.cast ?? true; m.receiveShadow = t.receive ?? true; m.frustumCulled = false; m.name = 'farm_' + t.name; if (t.order) m.renderOrder = t.order;
-      if (t.tint) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.cap * 3), 3); this.group.add(m);
-    }
-    const a = t.mesh.instanceMatrix.array, c = t.tint ? t.mesh.instanceColor.array : null; let n = 0;
-    for (const it of t.items) { if (!this.vis[it.plot]) { it.i = -1; continue; } a.set(it.m, n * 16); if (c) c.set(it.c, n * 3); it.i = n++; }
-    t.mesh.count = n; t.mesh.visible = n > 0; t.mesh.instanceMatrix.needsUpdate = true; if (c) t.mesh.instanceColor.needsUpdate = true;
+  _write(it) { const t = it.type; if (t.dirty || it.i < 0 || !it.mesh) return; const m = it.mesh; m.instanceMatrix.array.set(it.m, it.i * 16); m.instanceMatrix.needsUpdate = true; if (t.tint) { m.instanceColor.array.set(it.c, it.i * 3); m.instanceColor.needsUpdate = true; } }
+  _mesh(t, geo, old) {
+    if (old) { old.removeFromParent(); old.dispose(); } const m = new THREE.InstancedMesh(geo, t.mat, t.cap); m.castShadow = t.cast ?? true; m.receiveShadow = t.receive ?? true; m.frustumCulled = false; m.name = 'farm_' + t.name; if (t.order) m.renderOrder = t.order;
+    if (t.tint) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.cap * 3), 3); this.group.add(m); return m;
   }
-  /** Which plots can the camera see? Then rebuild whatever changed. */
+  _build(t) {
+    t.dirty = false; if (!t.mesh || t.items.size > t.cap) { t.cap = Math.max(16, Math.ceil(t.items.size * 1.4)); t.mesh = this._mesh(t, t.geo, t.mesh); if (t.far) t.fmesh = this._mesh(t, t.far, t.fmesh); }
+    let n = 0, f = 0; for (const it of t.items) { const v = this.vis[it.plot]; if (!v) { it.i = -1; continue; } const far = v === 2 && t.fmesh, m = (it.mesh = far ? t.fmesh : t.mesh), i = (it.i = far ? f++ : n++); m.instanceMatrix.array.set(it.m, i * 16); if (t.tint) m.instanceColor.array.set(it.c, i * 3); }
+    for (const [m, k] of [[t.mesh, n], [t.fmesh, f]]) if (m) { m.count = k; m.visible = k > 0; if (!k) continue; m.instanceMatrix.needsUpdate = true; if (t.tint) m.instanceColor.needsUpdate = true; }
+  }
+  /** Which patches can the camera see, and which are near enough for the full shape? Then rebuild whatever changed. */
   update(cam) {
     _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let ch = false; const cx = cam.position.x, cz = cam.position.z;
-    for (let i = 0; i < 17; i++) { let v = 1; if (i < 16) { const x = (i % 4) * 16, z = (i >> 2) * 16; _box.min.set(x - 2.5, -0.5, z - 2.5); _box.max.set(x + 18.5, 3.4, z + 18.5); const dx = Math.max(x - cx, 0, cx - x - 16), dz = Math.max(z - cz, 0, cz - z - 16); v = Math.hypot(dx, dz) < 46 && _fr.intersectsBox(_box) ? 1 : 0; } if (v !== this.vis[i]) { this.vis[i] = v; ch = true; } }
-    for (const t of this.types.values()) if (t.dirty || ch) this._build(t);
+    for (let i = 0; i <= OUT; i++) { let v = 1; if (i < OUT) { const x = (i % SIDE) * PATCH, z = Math.floor(i / SIDE) * PATCH; _box.min.set(x - 2, -0.5, z - 2); _box.max.set(x + PATCH + 2, 3.4, z + PATCH + 2); const d = Math.hypot(Math.max(x - cx, 0, cx - x - PATCH), Math.max(z - cz, 0, cz - z - PATCH)), w = this.vis[i]; v = d < FAR && _fr.intersectsBox(_box) ? (d < (w === 1 ? NEAR + 1.5 : NEAR) ? 1 : 2) : 0; } if (v !== this.vis[i]) { this.vis[i] = v; ch = true; } }
+    for (const t of this.types.values()) if (t.dirty || (ch && t.items.size)) this._build(t);
   }
 }

@@ -23,12 +23,12 @@ const lam = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o
 /** Copies whose vertex colour is magenta (s,0,s) take the copy's own colour. */
 function keyTint(mat, name) {
   const old = mat.onBeforeCompile; mat.onBeforeCompile = (s) => {
-    old(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `vColor = vec3(1.);
+    old(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `vColor = vec4(1.);
       #ifdef USE_COLOR
-        vColor = color;
+        vColor.rgb = color.rgb;
       #endif
       #ifdef USE_INSTANCING_COLOR
-        if (color.g < .004 && color.r > .02) vColor = instanceColor*(color.r*1.05);
+        if (color.g < .004 && color.r > .02) vColor.rgb = instanceColor.rgb*(color.r*1.05);
       #endif`);
   }; const k = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => k + name; return mat;
 }
@@ -48,9 +48,9 @@ export const FM = {
 };
 /** Tree tops: the copy's red channel is how solid it is, so trees between camera and bear can melt away. */
 FM.canopy = patch(lam({ side: THREE.DoubleSide }), { key: 'fcanopy', vert: SWAY(0.35), snow: false, fragHead: 'varying float vFade;\n', vertHead: 'varying float vFade;\n', frag: `{ vec2 q = floor(mod(gl_FragCoord.xy,4.)); float b = mod(q.x*5.+q.y*7.+q.x*q.y*3., 16.)/16.; if (b > vFade*1.02-.01) discard; }` + SNOWDUST(1) });
-{ const old = FM.canopy.onBeforeCompile; FM.canopy.onBeforeCompile = (s) => { old(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `vColor = vec3(1.); vFade = 1.;
+{ const old = FM.canopy.onBeforeCompile; FM.canopy.onBeforeCompile = (s) => { old(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `vColor = vec4(1.); vFade = 1.;
     #ifdef USE_COLOR
-      vColor = color;
+      vColor.rgb = color.rgb;
     #endif
     #ifdef USE_INSTANCING_COLOR
       vFade = instanceColor.r;

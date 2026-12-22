@@ -35,3 +35,14 @@ export class PK extends Kit {
   dots(pts, r, color, o = {}) { for (const [x, y, z] of pts) this.ball(r, { x, y, z, color, seg: 6, center: true, shade: 0.25, ...o }); return this; }
 }
 export const polar = (a, r, y = 0) => [Math.sin(a) * r, y, Math.cos(a) * r];
+
+/** The same drawing with far fewer triangles, for plants a long way off. */
+export class FarPK extends PK {
+  leaf(w, l, o = {}) { this._n = (this._n || 0) + 1; return this._n % 2 ? super.leaf(w * 1.7, l * 1.04, { ...o, seg: l > 0.4 ? 2 : 1, fold: 0 }) : this; }
+  brick(w, h, d, o = {}) { return super.brick(w, h, d, o); }
+  cyl(a, b, h, o = {}) { if (h < 0.025) { this._r = (this._r || 0) + 1; if (this._r % 3 !== 1) return this; } return super.cyl(a, b, h, { ...o, seg: Math.max(3, Math.round((o.seg ?? 12) * 0.5)) }); }
+  ball(r, o = {}) { if (r < 0.02) return this; return super.ball(r, { ...o, seg: r < 0.06 ? 4 : 5 }); }
+  blob(r, o = {}) { return super.blob(r, { ...o, detail: Math.max(0, (o.detail ?? 2) - 1) }); }
+  tube(p, r, o = {}) { return super.tube(p, r, { ...o, seg: Math.max(3, Math.round((o.seg ?? p.length * 4) * 0.5)), rad: 3 }); }
+  dots(pts, r, color, o = {}) { return super.dots(pts.slice(0, 2), r * 1.25, color, o); }
+}

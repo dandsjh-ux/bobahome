@@ -93,7 +93,7 @@ export class Kit {
   cyl(rt, rb, h, o = {}) { const n = o.seg ?? 12; return this.add(memo(`c${rt},${rb},${h},${n},${!!o.open}`, () => new THREE.CylinderGeometry(rt, rb, h, n, 1, !!o.open).translate(0, h / 2, 0)), o); }
   cone(r, h, o = {}) { return this.cyl(0.001, r, h, o); }
   /** Sphere sitting on its base; use s:[x,y,z] to squash. center:true to place by its middle. */
-  ball(r, o = {}) { const n = o.seg ?? 12; return this.add(memo(`s${r},${n},${!!o.center}`, () => new THREE.SphereGeometry(r, n, Math.max(6, Math.round(n * 0.7))).translate(0, o.center ? 0 : r, 0)), o); }
+  ball(r, o = {}) { const n = o.seg ?? 12; return this.add(memo(`s${r},${n},${!!o.center}`, () => new THREE.SphereGeometry(r, n, n < 5 ? 2 : n < 7 ? 3 : Math.max(4, Math.round(n * 0.7))).translate(0, o.center ? 0 : r, 0)), o); }
   /** Lumpy blob for bushes, rocks, snow. bump 0..1 */
   blob(r, o = {}) { const { bump = 0.18, detail = 2, seed = 1 } = o; return this.add(memo(`o${r},${bump},${detail},${seed}`, () => { const g = new THREE.IcosahedronGeometry(r, detail), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(), k = 1 + bump * (Math.sin(n.x * 4 + seed) * Math.cos(n.y * 3.7 + seed * 2) + 0.6 * Math.sin(n.z * 6 + seed * 3)) * 0.6; v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z); } const q = weld(g); q.translate(0, r * 0.82, 0); return q; }), o); }
   /** Spin an outline [[radius, height], …] round the y axis: pots, bowls, bells. */
