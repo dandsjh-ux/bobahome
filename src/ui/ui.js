@@ -143,11 +143,11 @@ export class UI {
   }
   // ------------------------------------------------------------ windows
   /** Open a stitched window. body: Node | html | (bodyEl, win) => void. tabs: [{id,label,icon,render(bodyEl, win)}]. Holds the clock while open. */
-  window({ title, icon: id, body, tabs, tab, width, full = false, cls = '', onClose, hold = true, foot } = {}) {
+  window({ title, icon: id, body, tabs, tab, width, full = false, cls = '', onClose, hold = true, stay = false, foot } = {}) {
     const G = this.G, tok = 'win' + Math.random();
     const bodyEl = el('div.body'), row = tabs ? el('div.tabrow') : null;
     const footEl = el('div.foot'); if (foot) footEl.append(...[foot].flat()); else footEl.style.display = 'none';
-    const back = el('div.win-back', { onpointerdown: (e) => { e.stopPropagation(); if (e.target === back) win.close(); } });
+    const back = el('div.win-back', { onpointerdown: (e) => { e.stopPropagation(); if (e.target === back && !stay) win.close(); } });
     const frame = el('div.win.felt' + (full ? '.full' : ''), { class: cls, style: width ? { '--ww': width + 'px' } : {} }, el('header', {}, id ? ico(id) : null, el('h2', { text: title || '' }), el('button.x', { 'aria-label': 'Close', onclick: () => win.close() })), row, bodyEl, footEl);
     back.append(frame);
     const win = {

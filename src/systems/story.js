@@ -105,7 +105,7 @@ export default {
   /** The gentle morning card. It leaves by itself. */
   card(news) {
     const G = this.G, t = G.time; document.getElementById('morning')?.remove(); const w = { sun: 'A sunny day', rain: 'Rain today. It waters everything outdoors', storm: 'A storm. Cosy inside, brave outside', breeze: 'A breezy day', haze: 'Warm and hazy', snow: 'Snow is falling', fog: 'Foggy and quiet' }[t.weather];
-    const ready = G.farm?.cropsReady?.() || 0, list = [{ icon: 'wx_' + t.weather, text: w + '.' }, ...news]; if (ready) list.push({ icon: 'basket', text: `${plural(ready, 'plant is', 'plants are')} ready to pick.` }); if (G.post?.count?.()) list.push({ icon: 'letter', text: 'There is post in the box.' });
+    const ready = G.farm?.cropsReady?.() || 0, list = [{ icon: 'wx_' + t.weather, text: w + '.' }, ...news]; if (ready) list.push({ icon: 'basket', text: `${plural(ready, 'plant is', 'plants are')} ready to pick.` });
     const f = G.festivals?.next?.(); if (f && f.inDays <= 1) list.push({ icon: 'fest_' + f.festival.id, text: f.inDays ? `${f.festival.name} is tomorrow.` : `${f.festival.name} is today, from ten on the green!` });
     const n = el('div.felt', { id: 'morning', onpointerdown: (e) => { e.stopPropagation(); n.remove(); } }, el('h3', {}, ico('season' + t.season), `Good morning! ${t.seasonName} ${t.dayOfSeason}`), el('ul', {}, list.slice(0, 7).map((x) => el('li', {}, ico(x.icon), el('span', { text: x.text }))))); G.ui.root.append(n); G.sched.after(10 + list.length, () => n.remove());
   },

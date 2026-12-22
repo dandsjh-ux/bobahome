@@ -4,7 +4,7 @@ import { ITEMS, CROPS, TREES, FISH, FORAGE, defineItems, registerResolver, item,
 
 export const STATIONS = {
   pan: { name: 'Stove pan', verb: 'fry', tip: 'Flick up to flip' }, pot: { name: 'Stove pot', verb: 'simmer', tip: 'Stir in slow circles' },
-  bowl: { name: 'Mixing bowl', verb: 'mix', tip: 'Tap to chop, then swirl' }, teapot: { name: 'Teapot', verb: 'brew', tip: 'Drag down to pour' },
+  bowl: { name: 'Mixing bowl', verb: 'mix', tip: 'Tap to chop, then swirl' }, teapot: { name: 'Teapot', verb: 'brew', tip: 'Hold to pour, slowly' },
   oven: { name: 'Oven', verb: 'bake', tip: 'Knead, shape, listen for the bell' },
   jampot: { name: 'Jam pot', verb: 'make', overnight: true }, cheesecrock: { name: 'Cheese crock', verb: 'make', overnight: true }, mill: { name: 'Flour mill', verb: 'grind', overnight: true },
 };

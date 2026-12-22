@@ -3,7 +3,7 @@ import { Actor } from '../core/actor.js';
 import { clamp, listText } from '../core/util.js';
 import { PEOPLE, CUPS, cupsFor } from '../data/people.js';
 import { SHOPS, GREEN, BANDSTAND, VILLAGE_WELL, BOARD, HOME, WOOD_CLEARING, frontOf } from '../world/layout.js';
-import { item, baseId, qualityOf, ITEMS } from '../data/items.js';
+import { item, itemName, baseId, qualityOf, ITEMS } from '../data/items.js';
 import { FURN } from '../data/furniture.js';
 import { outfit } from '../data/outfits.js';
 import { SCENES, CUP_RECIPE, CUP_GIFT } from '../data/scenes.js';
@@ -26,7 +26,7 @@ export default {
   init(G) {
     this.G = G; G.people = this; this.s = G.state.people; this.a = {}; this.opts = []; this.t = 0; this.near = 0; this.mut = 20; for (const id of IDS) this.s.p[id] ??= { pts: 0, known: [], used: {}, th: {} };
     const J = (k, o = {}) => (this.s.just[k] = { d: G.time.day, ...o });
-    G.bus.on('built', (id) => J(FURN[id] ? 'x' : ['kitchen', 'bathroom'].includes(id) ? id : 'house', { room: id })); G.bus.on('cook', (d) => J('cook', { dish: d?.name || d })); G.bus.on('catch', (f) => J('catch', { fish: ITEMS[f]?.name || f?.name || f })); G.bus.on('tool', () => J('tool')); G.bus.on('plotdone', (p) => J('plot', { plot: p?.name || 'land' })); G.bus.on('keepsake', (k) => J('keepsake', { friend: G.farm?.keepsakeName?.(k) || 'old thing' }));
+    G.bus.on('built', (id) => J(FURN[id] ? 'x' : ['kitchen', 'bathroom'].includes(id) ? id : 'house', { room: id })); G.bus.on('cook', (d, k) => J('cook', { dish: itemName(k || d) })); G.bus.on('catch', (f) => J('catch', { fish: ITEMS[f]?.name || f?.name || f })); G.bus.on('tool', () => J('tool')); G.bus.on('plotdone', (p) => J('plot', { plot: p?.name || 'land' })); G.bus.on('keepsake', (k) => J('keepsake', { friend: G.farm?.keepsakeName?.(k) || 'old thing' }));
     this._no = { loc: 'none', hidden: true, pos: { x: 1e4, z: 1e4 } }; for (const id of IDS) { G.world.addSpot({ id: 'n_' + id, r: 2, h: 1.6, priority: 0.35, icon: 'talk', label: () => (this.s.p[id].met ? PEOPLE[id].first : 'Say hello'), when: () => !this.a[id]?.busyStory && !this.a[id]?.busy, act: () => this.menu(id) }); Object.defineProperty(G.world.spots.get('n_' + id), 'actor', { get: () => this.a[id] || this._no }); }
   },
   start() { for (const id of ['tansy', 'marla']) this.actor(id); this._plan(true); },
