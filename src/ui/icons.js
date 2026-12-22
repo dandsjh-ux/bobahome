@@ -1,10 +1,17 @@
-import { svg, mix, dk } from './icons/pen.js';
+import { svg, P } from './icons/pen.js';
 import { GROW, BLOOM, seedOf, flowerSeed, sapling, potted } from './icons/grow.js';
 import { GOODS } from './icons/goods.js';
 import { CROPS, TREES, FLOWER_COLOURS } from '../data/items.js';
 import { DISH, dishIcon, familyDish, guessDish, KIND } from './icons/dishes.js';
 import { FACES } from './icons/faces.js';
-export function icon(id) { let m;
+import { THINGS } from './icons/things.js';
+const memo = new Map(), nm = (id) => id.replace(/_/g, ' ');
+/** The svg text for anything with a name. Unknown names get a small felt patch with a letter, never an error. */
+export function icon(id) { id = String(id || 'paw'); let r = memo.get(id); if (!r) { try { r = draw(id.split(':')[0] === 'k' || id.startsWith('g:') ? id : id.split(':')[0]); } catch { r = ''; } if (!r || r.length < 210) r = svg(P('M12 8L52 8Q58 8 57 14L58 50Q58 57 51 56L13 57Q6 57 7 50L7 14Q7 8 12 8Z', '#CBB7E0') + `<text x="32" y="44" text-anchor="middle" font-size="32" font-weight="800" font-family="Baloo 2" stroke="none" fill="#5A3B2E">${nm(id).charAt(0).toUpperCase()}</text>`); memo.set(id, r); } return r; }
+export const hasIcon = (id) => !icon(id).includes('<text');
+function draw(id) { let m;
+ id = { mushroom: 'chanterelle', shell: 'scallop', day: 'clock', season: 'season0' }[id] || id;
+ if (THINGS[id]) return svg(THINGS[id]);
  if (FACES[id]) return svg(FACES[id]);
  if (id.startsWith('k:')) return svg(dishIcon({kind:id.slice(2)}));
  if (DISH[id]) return svg(dishIcon({kind:DISH[id][0],colours:DISH[id][1],topping:DISH[id][2]}));

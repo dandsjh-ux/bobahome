@@ -1,5 +1,6 @@
 // Farm animals, bees, ponies and pets. Data in animals/data.js, bodies in animals/herd.js, touch care in animals/care.js.
-
+import css from './animals/animals.css';
+import { Pets } from './animals/pets.js';
 import { addCSS, clamp, listText, plural } from '../core/util.js';
 import { item } from '../data/items.js';
 import { plotAt } from '../world/layout.js';
