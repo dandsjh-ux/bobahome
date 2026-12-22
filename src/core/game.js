@@ -26,10 +26,10 @@ export class Game {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }); this.renderer.domElement.id = 'view'; document.body.prepend(this.renderer.domElement);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(42, 1, 0.2, 260); this.quality = new Quality(this);
-    this.audio = new Audio(this); this.ui = new UI(this); this.time = new Time(this); this.cam = new Cam(this); this.world = new World(this); this.input = new Input(this); this.actionHooks = [];
+    this.audio = new Audio(this); this.ui = new UI(this); this.time = new Time(this); this.cam = new Cam(this); this.world = new World(this); this.input = new Input(this); this.actionHooks = []; this.uses = {};
     addEventListener('resize', () => this.resize()); this.resize();
   }
-  _testState() { const q = this.q, s = this.state; s.started = true; s.flags.intro = true; if (q.get('who')) s.who = q.get('who'); if (q.get('day')) s.time.day = +q.get('day'); if (q.get('hour')) s.time.min = +q.get('hour') * 60; if (q.get('buttons')) s.buttons = +q.get('buttons'); if (q.get('weather')) s.time.forced[s.time.day] = q.get('weather'); s.settings.quality = q.get('q') || 'high'; if (q.has('all')) s.flags.all = true; if (q.has('notips')) s.settings.tips = false; for (const p of (q.get('items') || '').split(',').filter(Boolean)) { const [k, n] = p.split('*'); s.inv[k] = +n || 1; s.seen[baseId(k)] = 1; } }
+  _testState() { const q = this.q, s = this.state; s.started = !q.has('title'); s.flags.intro = !q.has('title'); if (q.get('who')) s.who = q.get('who'); if (q.get('day')) s.time.day = +q.get('day'); if (q.get('hour')) s.time.min = +q.get('hour') * 60; if (q.get('buttons')) s.buttons = +q.get('buttons'); if (q.get('weather')) s.time.forced[s.time.day] = q.get('weather'); s.settings.quality = q.get('q') || 'high'; if (q.has('all')) s.flags.all = true; if (q.has('notips')) s.settings.tips = false; for (const p of (q.get('items') || '').split(',').filter(Boolean)) { const [k, n] = p.split('*'); s.inv[k] = +n || 1; s.seen[baseId(k)] = 1; } }
   makeCreature(kind, look, opts) { return makeCreature(this, kind, look, opts); }
   /** Everything is built here, in order: world and features' init, then start. */
   async boot() {
@@ -102,5 +102,6 @@ export class Game {
     for (const a of this.actors) a.tick(dt); this.world.tick(dt); this.cam.tick(dt); this.ui.frame(); this.audio.tick(dt); U.uBear.value.set(P.pos.x, P.pos.y, P.pos.z, 0.9);
     this.state.played += dt; this._saveT += dt; if (this._saveT > 10 && this.state.started) { this._write(); }
   }
-  render() { this.renderer.render(this.scene, this.camera); }
+  /** Minigames with their own scene set G.renderOverride = () => … while they run. */
+  render() { if (this.renderOverride) this.renderOverride(); else this.renderer.render(this.scene, this.camera); }
 }
