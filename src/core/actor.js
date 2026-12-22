@@ -23,7 +23,7 @@ export class Actor {
   stop() { const p = this.path; this.path = null; if (p) p.res(false); }
   get walking() { return !!this.path; }
   /** Turn to look at a point (or actor). */
-  async faceTo(t, dur = 0.25) { const q = t.pos || t, a = Math.atan2(q.x - this.pos.x, q.z - this.pos.z), from = this.heading, d = angDiff(from, a); await this.G.sched.tween(dur, (k) => { this.heading = from + d * k; }); }
+  async faceTo(t, dur = 0.25, z) { if (typeof t === 'number') { t = { x: t, z: dur }; dur = z ?? 0.25; } const q = t.pos || t, a = Math.atan2(q.x - this.pos.x, q.z - this.pos.z), from = this.heading, d = angDiff(from, a); await this.G.sched.tween(dur, (k) => { this.heading = from + d * k; }); }
   /** Play an animation. With dur, resolves after it and returns to idle. loop:false plays once and resolves at its end. */
   play(name, { dur, loop = true, speed = 1, hold = false } = {}) {
     this.anim = name; const len = this.creature.play(name, { loop: loop && !(!dur && !loop), speed, hold }); if (loop && !dur) return Promise.resolve();

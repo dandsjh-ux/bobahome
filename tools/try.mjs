@@ -13,7 +13,7 @@ const br = await puppeteer.launch({ executablePath: CH, headless: true, pipe: tr
 let code = 0; try {
   const page = await br.newPage(); await page.setViewport({ width: W, height: H, hasTouch: touch, isMobile: false }); let errs = 0;
   page.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && errs++ < 40) console.log(`[${m.type()}]`, m.text().slice(0, 600)); else if (m.type() === 'log') console.log('[page]', m.text()); }); page.on('pageerror', (e) => { errs++; console.log('[pageerror]', e.stack || e); });
-  const url = pathToFileURL(path.join(root, 'index.html')).href + '?' + query, t0 = Date.now(); await page.goto(url); await page.waitForFunction('window.__ready', { timeout: 90000 }); console.log(`ready in ${Date.now() - t0} ms`);
+  const url = pathToFileURL(path.join(root, 'index.html')).href + '?' + query, t0 = Date.now(); await page.goto(url); await page.waitForFunction('window.__ready', { timeout: 20000 }); console.log(`ready in ${Date.now() - t0} ms`);
   const ev = (f, ...a) => page.evaluate(f, ...a), step = (s = 1) => ev((q) => window.__step(q), s);
   const shot = async (n) => { await new Promise((r) => setTimeout(r, 380)); await ev(() => window.__G.render()); const p = path.join(out, n + '.png'); fs.writeFileSync(p, await page.screenshot()); console.log('saved', p); return p; };
   const tap = async (sel) => { const h = await page.$(sel); if (!h) throw new Error('no element ' + sel); await h.click(); };
