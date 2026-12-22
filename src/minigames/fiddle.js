@@ -1,0 +1,2 @@
+export default { id: 'mg_fiddle', name: 'Fiddle with Fig', who: 'fig', time: 10, stars: [1, 2], hello: 'Hello', blurb: 'x', cheer: ['a','b','c'], create: () => ({ update() {}, draw() {} }) };
+export const SONGS=[]; export const songsFor=()=>[];
