@@ -40,7 +40,7 @@ function bear(id, look) {
   const pat = L.pattern, sock = pat === 'socks', dip = pat === 'dipped' || sock, specs = pat === 'spectacles', bel = pat === 'belly' || sock || specs || pat === 'dipped', cuff = lerp(J.foreL[0], J.handL[0], 0.45);
   const paint = (p, n, v) => {
     const ax = Math.abs(p[0]), q = [ax, p[1], p[2]], side = p[0] > 0 ? 'L' : 'R', arm = v.w('arm' + side) + v.w('fore' + side) + v.w('hand' + side);
-    let b = p[2] > 0.13 && p[1] > hy - 0.2 ? sd(ell(q, [0, hy + mz.y + 0.004, hz + mz.z - 0.02], [(mz.r[0] + (mz.two || 0)) * 1.10, mz.r[1] * 1.12, mz.r[2] * 1.3]), 0.035) : 0; // muzzle
+    let b = p[2] > 0.13 && p[1] > hy - 0.2 ? sd(ell(q, [0, hy + mz.y + 0.004, hz + mz.z - 0.02], [(mz.r[0] + (mz.two || 0)) * 1.10, mz.r[1] * 1.12, mz.r[2] * 1.3]) - 0.006, 0.012) : 0; // muzzle
     if (bel && arm < 0.3) b = Math.max(b, sd(ell(p, bo ? [0, 0.375, 0.24] : [0, 0.345, 0.25], bo ? [0.155 * R, 0.165, 0.13] : [0.165 * R, 0.165, 0.13]), 0.06));
     if (specs && p[2] > 0.08) b = Math.max(b, sd(Math.abs(Math.hypot(ax - eye.x, (p[1] - eye.y) * 0.95) - 0.066) - 0.020, 0.03));
     let t = 0;
@@ -57,13 +57,13 @@ function bear(id, look) {
     if (p[1] > hy + 0.12 && ax < 0.09) v.len *= 1.35;
   };
   return {
-    up: true, hero: true, S: ht, cell: 0.0262, J, shapes, paint, look: L, headY: hy,
+    up: true, hero: true, S: ht, cell: 0.0262, J, shapes, paint, look: L, headY: hy, bottom: bo ? 0.17 : 0.15, tall: ey + 0.13 * earBig, wide: 0.36, crown: ey + 0.14 - J.head[1], shapeKey: [L.round, L.ears, L.muzzle, L.tail].join(),
     solids: bo ? [{ p: [0, 0.36, 0.02], r: [0.30 * R, 0.27, 0.29 * R] }, { p: [0, 0.54, 0], r: [0.23, 0.2, 0.225] }, { p: [0, hy - 0.01, 0.03], r: [0.275, 0.225, 0.26] }] : [{ p: [0, 0.35, 0.02], r: [0.31 * R, 0.29, 0.295 * R] }, { p: [0, hy, 0.03], r: [0.275, 0.235, 0.26] }],
-    cols: [L.main, L.belly, L.tip, '#4a3328', '#eba79b'], fur: { scale: bo ? 0.92 : 1.12, droop: bo ? 0.62 : 0.34, fuzz: 0.4, freckle: pat === 'freckles' ? 1 : 0, marble: pat === 'marbled' ? 1 : 0 },
-    eyes: { ...eye }, nose: { y: noseY, r: { button: 0.026, oval: 0.030, heart: 0.030, triangle: 0.030, tiny: 0.020, big: 0.040 }[L.nose] || 0.028, type: L.nose }, mouth: { y: noseY - 0.052, r: 0.062, w: bo ? 0.62 : 0.52 },
+    cols: [L.main, L.belly, L.tip, '#4a3328', '#eba79b'], fur: { scale: bo ? 1.1 : 1.3, droop: bo ? 0.62 : 0.34, fuzz: 0.4, freckle: pat === 'freckles' ? 1 : 0, marble: pat === 'marbled' ? 1 : 0 },
+    eyes: { ...eye }, nose: { y: noseY, r: { button: 0.026, oval: 0.030, heart: 0.030, triangle: 0.030, tiny: 0.020, big: 0.040 }[L.nose] || 0.028, type: L.nose }, mouth: { y: noseY - 0.052, r: 0.062, w: bo ? 0.80 : 0.72 },
     brow: { y: 0.062, on: bo ? 0.75 : 0.35 }, blush: { x: bo ? 0.178 : 0.174, y: hy - 0.062, r: 0.038 }, gait: bo ? { kind: 'waddle', roll: 1.15, bounce: 0.8, stride: 0.9, lift: 1, rate: 0.86 } : { kind: 'hop', roll: 0.8, bounce: 1, stride: 0.95, lift: 1.1, rate: 1.1 },
-    breath: bo ? 1.7 : 2.3, lively: bo ? 0.8 : 1.15, smile: bo ? 0.75 : 0.95, habits: bo ? ['yawn', 'scratch', 'yawn', 'stretch'] : ['sniff', 'count', 'sniff', 'think'],
+    breath: bo ? 1.7 : 2.3, lively: bo ? 0.8 : 1.15, smile: bo ? 1.0 : 1.1, habits: bo ? ['yawn', 'scratch', 'yawn', 'stretch'] : ['sniff', 'count', 'sniff', 'think'],
     ears: { floppy: [[0.35, 0.45, 0.9, 0.9], [0.35, 0.45, 0.9, 0.9]], large: [[0, 0.05, 0, 0.05], [0, 0.05, 0, 0.05]], oneup: [FLAT, [0.4, 0.5, 1.05, 1.0]] }[L.ears] || [FLAT, FLAT],
   };
 }
-export const SPECIES = { bo: (l) => bear('bo', l), ba: (l) => bear('ba', l) };
+export const BEARS = { bo: (l) => bear("bo", l), ba: (l) => bear("ba", l) };

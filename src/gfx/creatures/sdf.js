@@ -76,19 +76,24 @@ export function mesh(S, h, bones, { wrap = 0.09, soft = 3 } = {}) {
     const q = i + j * sy + k * sz, s = V[q] < 0; if (s !== V[q + sx] < 0) quad(vi[q - sy - sz], vi[q - sz], vi[q], vi[q - sy], s); if (s !== V[q + sy] < 0) quad(vi[q - sx - sz], vi[q - sx], vi[q], vi[q - sz], s); if (s !== V[q + sz] < 0) quad(vi[q - sx - sy], vi[q - sy], vi[q], vi[q - sx], s);
   }
   // ---- weights: nearness to each shape, softened over the surface
-  const nb = bones.length, bi = Object.fromEntries(bones.map((b, i) => [b, i])), W = new Float32Array(N * nb), len = new Float32Array(N), solid = S.filter((o) => !o.sub), ds = new Float32Array(solid.length), hs = new Float32Array(solid.length);
+  const nb = bones.length, bi = Object.fromEntries(bones.map((b, i) => [b, i])), W = new Float32Array(N * nb), solid = S.filter((o) => !o.sub), ds = new Float32Array(solid.length), hs = new Float32Array(solid.length);
   for (let i = 0; i < N; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let mn = 1e9; for (let s = 0; s < solid.length; s++) { ds[s] = one(solid[s], x, y, z); hs[s] = _h; if (ds[s] < mn) mn = ds[s]; }
-    let sum = 0, L = 0, ls = 0; for (let s = 0; s < solid.length; s++) {
+    let sum = 0; for (let s = 0; s < solid.length; s++) {
       const o = solid[s], d = ds[s] - mn; let w = 1 - d / wrap; if (w > 0) { w *= w; const b = o.bone; if (Array.isArray(b)) { const t = hs[s], u = t * t * (3 - 2 * t); W[i * nb + bi[b[0]]] += w * (1 - u); W[i * nb + bi[b[1]]] += w * u; } else W[i * nb + bi[b]] += w; sum += w; }
-      let v = 1 - d / (wrap * 0.6); if (v > 0) { v = v * v * v; L += v * o.len; ls += v; }
     }
-    for (let b = 0; b < nb; b++) W[i * nb + b] /= sum; len[i] = L / ls;
+    for (let b = 0; b < nb; b++) W[i * nb + b] /= sum;
   }
   const deg = new Uint8Array(N), adj = new Int32Array(N * 10); { const add = (a, b) => { for (let q = 0; q < deg[a]; q++) if (adj[a * 10 + q] === b) return; if (deg[a] < 10) adj[a * 10 + deg[a]++] = b; }; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; add(a, b); add(b, a); add(b, c); add(c, b); add(a, c); add(c, a); } }
   let src = W, dst = new Float32Array(N * nb); for (let it = 0; it < soft; it++) { for (let i = 0; i < N; i++) for (let b = 0; b < nb; b++) { let s = 0; const n = deg[i]; for (let q = 0; q < n; q++) s += src[adj[i * 10 + q] * nb + b]; dst[i * nb + b] = src[i * nb + b] * 0.45 + (s / (n || 1)) * 0.55; } [src, dst] = [dst, src]; }
   const si = new Uint8Array(N * 4), sw = new Float32Array(N * 4); for (let i = 0; i < N; i++) { let sum = 0; for (let c = 0; c < 4; c++) { let best = 0, bw = 0; for (let b = 0; b < nb; b++) if (src[i * nb + b] > bw) { bw = src[i * nb + b]; best = b; } src[i * nb + best] = 0; si[i * 4 + c] = best; sw[i * 4 + c] = bw; sum += bw; } for (let c = 0; c < 4; c++) sw[i * 4 + c] /= sum; }
   // ---- soft contact shade from the field itself
   const ao = new Float32Array(N); for (let i = 0; i < N; i++) { let a = 0; for (const [t, w] of [[0.03, 1], [0.07, 0.8], [0.14, 0.55]]) { const s = t * h / 0.026, d = dist(S, pos[i * 3] + nrm[i * 3] * s, pos[i * 3 + 1] + nrm[i * 3 + 1] * s, pos[i * 3 + 2] + nrm[i * 3 + 2] * s); a += w * Math.max(0, 1 - d / s); } ao[i] = Math.max(0, 1 - a * 0.62); }
-  return { n: N, pos: new Float32Array(pos), nrm, idx: N > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), si, sw, len, ao, S, h };
+  return { n: N, pos: new Float32Array(pos), nrm, idx: N > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), si, sw, ao, S, h, wrap };
+}
+/** Fur length at every vertex, blended from the shapes round it. Cheap to redo when only the lengths change. */
+export function furLength(M, S) {
+  const solid = S.filter((o) => !o.sub), ds = new Float32Array(solid.length), len = new Float32Array(M.n), r = M.wrap * 0.6;
+  for (let i = 0; i < M.n; i++) { let mn = 1e9; for (let s = 0; s < solid.length; s++) { ds[s] = one(solid[s], M.pos[i * 3], M.pos[i * 3 + 1], M.pos[i * 3 + 2]); if (ds[s] < mn) mn = ds[s]; } let L = 0, w = 0; for (let s = 0; s < solid.length; s++) { let v = 1 - (ds[s] - mn) / r; if (v > 0) { v = v * v * v; L += v * solid[s].len; w += v; } } len[i] = L / w; }
+  return len;
 }

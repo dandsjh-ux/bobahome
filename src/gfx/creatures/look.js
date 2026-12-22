@@ -12,7 +12,7 @@ export const PATTERNS = [['plain', 'Plain'], ['belly', 'Belly patch'], ['socks',
 export const FUR_LENGTHS = [['plush', 'Plush', 0.62], ['fluffy', 'Fluffy', 1], ['shaggy', 'Shaggy', 1.5]].map(([id, name, k]) => ({ id, name, k }));
 /** w, h of the eye; sq squareness; lid resting upper lid; slant; low lower lid; shine 0 round, 1 star, 2 three dots; lash */
 export const EYES = [
-  ['round', 'Round', { w: 0.92, h: 1, lid: 0, slant: 0, low: 0, shine: 0 }], ['sleepy', 'Sleepy', { w: 1, h: 1.04, lid: 0.44, slant: -0.10, low: 0, shine: 0 }], ['bright', 'Bright', { w: 1.04, h: 1.16, lid: 0, slant: 0, low: 0, shine: 2 }], ['button', 'Button', { w: 0.72, h: 0.76, lid: 0, slant: 0, low: 0, shine: 0 }],
+  ['round', 'Round', { w: 0.92, h: 1, lid: 0, slant: 0, low: 0, shine: 0 }], ['sleepy', 'Sleepy', { w: 1, h: 1.04, lid: 0.27, slant: -0.07, low: 0, shine: 0 }], ['bright', 'Bright', { w: 1.04, h: 1.16, lid: 0, slant: 0, low: 0, shine: 2 }], ['button', 'Button', { w: 0.72, h: 0.76, lid: 0, slant: 0, low: 0, shine: 0 }],
   ['almond', 'Almond', { w: 1.14, h: 0.92, lid: 0.16, slant: 0.16, low: 0.10, shine: 0, sq: 1.9 }], ['tall', 'Tall', { w: 0.76, h: 1.2, lid: 0, slant: 0, low: 0, shine: 0, sq: 2.2 }], ['starry', 'Starry', { w: 1.02, h: 1.08, lid: 0, slant: 0, low: 0, shine: 1 }], ['lashes', 'Lashes', { w: 0.96, h: 1.06, lid: 0.10, slant: 0.08, low: 0, shine: 0, lash: 1 }],
 ].map(([id, name, d]) => ({ id, name, ...d }));
 export const EYE_COLOURS = [['cocoa', 'Cocoa', '#7a4524'], ['hazel', 'Hazel', '#a8782c'], ['amber', 'Amber', '#e09a2a'], ['leaf', 'Leaf', '#4f9a45'], ['sea', 'Sea', '#2f9a94'], ['sky', 'Sky', '#3f8fd0'], ['ink', 'Ink', '#3a4a8a'], ['violet', 'Violet', '#8a5ac0'], ['berry', 'Berry', '#c0446a'], ['coal', 'Coal', '#3a3230']].map(([id, name, col]) => ({ id, name, col }));
@@ -21,7 +21,7 @@ export const MUZZLES = [['wide', 'Wide'], ['small', 'Small'], ['long', 'Long'], 
 export const EARS = [['round', 'Round'], ['floppy', 'Floppy'], ['tufted', 'Tufted'], ['large', 'Large'], ['oneup', 'One up, one down']].map(([id, name]) => ({ id, name }));
 /** Every look field. height and round and tail run 0..1 with 0.5 in the middle; voicePitch 0.5..2; voiceSpeed 0.6..1.6. */
 export const DEFAULT_LOOK = {
-  bo: { main: '#cf9048', belly: '#f7e0b4', tip: '#8a5630', pattern: 'belly', furBody: 'fluffy', furCheek: 'shaggy', height: 0.5, round: 0.5, tail: 0.5, eyes: 'sleepy', eyeCol: 'cocoa', nose: 'oval', muzzle: 'wide', blush: true, ears: 'oneup', voicePitch: 1, voiceSpeed: 0.9 },
+  bo: { main: '#dda25c', belly: '#f7e0b4', tip: '#8a5630', pattern: 'belly', furBody: 'fluffy', furCheek: 'shaggy', height: 0.5, round: 0.5, tail: 0.5, eyes: 'sleepy', eyeCol: 'cocoa', nose: 'oval', muzzle: 'wide', blush: true, ears: 'oneup', voicePitch: 1, voiceSpeed: 0.9 },
   ba: { main: '#fbebcd', belly: '#fffaf0', tip: '#7d5140', pattern: 'socks', furBody: 'plush', furCheek: 'fluffy', height: 0.5, round: 0.5, tail: 0.5, eyes: 'bright', eyeCol: 'cocoa', nose: 'tiny', muzzle: 'small', blush: true, ears: 'tufted', voicePitch: 1.3, voiceSpeed: 1.1 },
 };
 export const fullLook = (id, look) => ({ ...DEFAULT_LOOK[id], ...Object.fromEntries(Object.entries(look || {}).filter(([, v]) => v !== undefined && v !== null)) });

@@ -1,9 +1,26 @@
-// STUB: the creature agent replaces this file and keeps this interface.
+// Every living thing. makeCreature(G, kind, look, opts) → {root, play, setMove, update, face, talk, lookAt, hold, press, setLook, setOutfit, …}
 import * as THREE from 'three';
-import { Kit, MAT } from '../kit.js';
-const COL = { bo: '#c98f4e', ba: '#f6e6c8' };
+import { U } from '../kit.js';
+import { Creature, SPECIES, stats, crowd } from './core.js';
+import { BEARS } from './species.js';
+import { FOLK } from './folk.js';
+import { BEASTS } from './beasts.js';
+import { DEFAULT_LOOK } from './look.js';
+import { ANIMS } from './upright.js';
+import { EXPR } from './face.js';
+import { portraitOf } from './portrait.js';
+import { FIRST_OUTFIT, START_WARDROBE, OUTFITS } from '../../data/outfits.js';
+import { openMirror } from '../../ui/mirror.js';
+Object.assign(SPECIES, BEARS, FOLK, BEASTS);
+export { DEFAULT_LOOK };
+/** Things other modules reach through G. Set up with the very first creature, before any feature starts. */
+function offer(G) {
+  if (G.portrait) return; const s = G.state; if (s && !s.wardrobe) { s.wardrobe = { ...START_WARDROBE }; for (const id of ['bo', 'ba']) if (s.bears?.[id] && !Object.keys(s.bears[id].outfit || {}).length) s.bears[id].outfit = structuredClone(FIRST_OUTFIT[id]); }
+  G.outfits = OUTFITS; G.portrait = (who, size = 160) => portraitOf(G, who, size); G.openMirror = (o) => openMirror(G, o); G.sched?.after(0, () => { for (const id of ['bo', 'ba']) { const a = G.bears?.[id], l = { ...DEFAULT_LOOK[id], ...G.state.bears[id].look }; if (a) { a.voice = l.voicePitch; a.voiceSpeed = l.voiceSpeed; } } });
+}
+/** Picture of any creature as a data URL: portrait(G, kind, look, outfit, size). */
+export const portrait = (G, kind, look, outfit, size = 160) => portraitOf(G, kind, size, { look, outfit });
 export function makeCreature(G, kind, look, opts = {}) {
-  const c = look?.main || COL[kind] || '#b9a58c', k = new Kit(); k.ball(0.45, { s: [1, 1.05, 0.95], color: c }).ball(0.33, { y: 0.62, color: c }).ball(0.12, { x: 0.22, y: 1.1, color: c }).ball(0.12, { x: -0.22, y: 1.1, color: c }).ball(0.05, { x: 0.12, y: 0.95, z: 0.29, color: '#33211a' }).ball(0.05, { x: -0.12, y: 0.95, z: 0.29, color: '#33211a' }).ball(0.12, { y: 0.8, z: 0.24, s: [1, 0.8, 0.8], color: '#fff3df' });
-  const root = new THREE.Group(), m = k.mesh(MAT.indoor); root.add(m); let t = Math.random() * 9, v = 0; const hand = new THREE.Object3D(); hand.position.set(0.4, 0.5, 0.25); root.add(hand);
-  return { kind, root, height: 1.2, radius: 0.4, hand, look, play() { return 1; }, setMove(s) { v = s; }, update(dt) { t += dt * (1 + v * 2); m.position.y = Math.abs(Math.sin(t * 3)) * 0.06 * Math.min(1, v); m.rotation.z = Math.sin(t * 3) * 0.05 * Math.min(1, v); }, face() {}, talk() {}, lookAt() {}, headTop(q) { return q.copy(root.position).setY(root.position.y + 1.35); }, hold(o) { hand.clear(); if (o) hand.add(o); }, setLook(l) { this.look = l; }, setOutfit() {}, press() {}, dispose() { m.geometry.dispose(); } };
+  offer(G); if (opts.hero && G.state?.bears?.[kind]) opts = { ...opts, outfit: G.state.bears[kind].outfit }; const Kind = SPECIES[kind]?.beast || Creature, c = new Kind(G, kind, look, opts);
+  if (G.test) window.__C = { THREE, make: (k, l, o) => makeCreature(G, k, l, o), stats, ANIMS, EXPR, SPECIES, crowd, U }; return c;
 }
