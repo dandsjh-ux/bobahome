@@ -44,7 +44,7 @@ export function openShop(sys) {
   }
   function feed(box) {
     const day = Object.keys(HOMES).reduce((n, id) => n + sys.need(id), 0), room = Object.keys(HOMES).reduce((n, id) => n + (sys.built(id) ? sys.room(id) : 0), 0), have = G.count('feed');
-    box.append(el('p.an-said', { text: day ? `Your animals eat ${day} feed on a wet day. On dry days they graze for free.` : 'No animals to feed yet. It keeps, though.' }), el('div.an-stock', {}, ico('feed'), el('span', { text: `In your backpack: ${have}` })));
+    box.append(el('p.an-said', { text: day ? `Your animals eat ${day} feed on a rainy day. On dry days they graze for free.` : 'No animals to feed yet. It keeps, though.' }), el('div.an-stock', {}, ico('feed'), el('span', { text: `In your backpack: ${have}` })));
     const row = (n, note, go, price, off) => el('div.row', {}, el('span.pic', { html: '' }, ico('feed', 'ico an-f')), el('div.grow', {}, el('b', { text: n }), el('small', { text: note })), el('button.btn', { disabled: off, onclick: go }, el('span.btncoin', {}, ico('button'), String(price))));
     for (const [n, t] of [[10, 'A little paper bag'], [30, 'A good scoopful'], [90, 'A big sack, tied with ribbon']]) box.append(row(`${n} feed`, t, () => { if (G.pay(n * 3, 'feed')) { G.add('feed', n); w.refresh(); } }, n * 3));
     if (day) box.append(row('Fill every trough', room ? `Alder's cart brings ${room} feed and tops up all your troughs` : 'Every trough is already full', () => { if (G.pay(room * 3, 'feed')) { for (const id in HOMES) if (sys.built(id)) sys.s.trough[id] += sys.room(id); sys.yards.levels(); G.ui.toast('All troughs are full', 'feed'); G.save(); w.refresh(); } }, room * 3, !room));

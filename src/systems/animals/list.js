@@ -19,7 +19,7 @@ function rename(sys, a, w) {
 export function openList(sys) {
   const G = sys.G, s = sys.s; const w = G.ui.window({ title: 'Our animals', icon: 'paw', width: 900, cls: 'an-list', onClose: () => clearPortraits(), body: (b, win) => {
     const W = () => win; if (!s.list.length && !s.pets.length && !s.hives.length) { b.append(el('div.empty', { text: 'Nobody has moved in yet. Alder in Thimblebrook knows some hens looking for a home.' })); return; }
-    for (const p of s.pets) b.append(row(sys, p, { w: W })); for (const id in HOMES) { const l = sys.at(id); if (!l.length) continue; const d = Math.floor(sys.daysLeft(id)); b.append(el('h3.an-h', {}, `${HOMES[id].name[0].toUpperCase() + HOMES[id].name.slice(1)} (${l.length} of ${sys.cap(id)})`, el('small', { text: d >= 1 ? `Trough: ${d} wet day${d > 1 ? 's' : ''} of feed` : 'Trough: empty' }))); for (const a of l) b.append(row(sys, a, { w: W })); }
+    for (const p of s.pets) b.append(row(sys, p, { w: W })); for (const id in HOMES) { const l = sys.at(id); if (!l.length) continue; const d = Math.floor(sys.daysLeft(id)); b.append(el('h3.an-h', {}, `${HOMES[id].name[0].toUpperCase() + HOMES[id].name.slice(1)} (${l.length} of ${sys.cap(id)})`, el('small', { text: d >= 1 ? `Trough: enough for ${d} rainy day${d > 1 ? 's' : ''}` : 'Trough: empty' }))); for (const a of l) b.append(row(sys, a, { w: W })); }
     if (s.hives.length) { const n = s.hives.reduce((q, h) => q + h.ready, 0); b.append(el('div.row.an-row', {}, el('span.pic', { html: icon('honey') }), el('div.grow', {}, el('b', { text: `Bees, ${s.hives.length} of 4 hives` }), el('small', { text: n ? `${n} honey ready` : `Next honey in ${Math.max(1, HIVE.every - Math.max(...s.hives.map((h) => h.since)))} day or so` })))); }
   } }); return w;
 }

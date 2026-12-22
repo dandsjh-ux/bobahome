@@ -16,7 +16,7 @@ const STEPS = {
   water: { hint: () => 'Now the watering can. Drag over all six.', at: () => ({ x: F.x + 3, z: F.z + 1, y: 0.7 }), done: (G) => { const t = tiles(G); return t.watered >= Math.min(6, t.planted) || G.time.wet; }, next: 'bramble', count: (G) => [Math.min(6, tiles(G).watered), 6] },
   bramble: { hint: () => 'Choose the sickle and clear three brambles or tufts of grass.', at: (G) => G.farm?.nearest?.('bramble', G.player.pos) || { x: F.x - 2, z: F.z + 2, y: 0.8 }, done: (G) => G.state.story.cut >= 3, next: 'key', count: (G) => [Math.min(3, G.state.story.cut), 3] },
   gate: { hint: () => 'The key fits the backyard gate, behind the cottage. Open it.', at: () => ({ ...HOME.gardenGate, y: 1.6 }), done: (G) => !!G.state.flags.gardenopen || G.buildings?.gateOpen === true, next: 'gateopen' },
-  village: { hint: () => 'Follow the lane east to the village and say hello to Marla the baker.', at: () => ({ ...frontOf(shop('bakery'), 1), y: 2.2 }), done: (G) => G.state.story.marla, next: 'loaf' },
+  village: { hint: () => 'Follow the lane east to the village and say hello to Marla the baker.', at: (G) => { const m = G.people?.actor?.('marla'), f = frontOf(shop('bakery'), 1); return m && !m.hidden && m.loc === 'out' && Math.hypot(m.pos.x - f.x, m.pos.z - f.z) < 14 ? { x: m.pos.x, z: m.pos.z, y: 2.3 } : { ...f, y: 2.2 }; }, done: (G) => G.state.story.marla, next: 'loaf' },
   share: { hint: (G) => `Take the loaf home. Then tap ${G.partner.name} and choose “Give a snack”.`, at: () => ({ ...COTTAGE.door, y: 2.2 }), done: (G) => (G.state.stats.snacks || 0) > 0 || G.count('bread') === 0, next: 'end' },
 };
 const tiles = (G) => G.farm?.counts?.() || { tilled: 0, planted: 0, watered: 0 };

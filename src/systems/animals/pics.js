@@ -28,9 +28,9 @@ export function portrait(G, kind, coat, px = 200, { bg = '#dff0d8', turn = 0.55,
   const key = [kind, coat, px, bg, turn].join(), st = setUp(G); if (!extra && st.pics.has(key)) return copy(st.pics.get(key));
   const r = G.renderer, dpr = r.getPixelRatio(), look = lookOf(kind, coat), W = Math.min(px, Math.floor(innerWidth)), n = Math.floor(W * dpr); const cv = el('canvas'); cv.width = cv.height = n; cv.className = 'an-pic';
   try {
-    let c = st.kinds.get(kind + '|' + coat); if (!c) { c = G.makeCreature(kind, look, { portrait: true, farm: true }); st.kinds.set(kind + '|' + coat, c); if (st.kinds.size > 9) { const k0 = st.kinds.keys().next().value; st.kinds.get(k0).dispose?.(); st.kinds.delete(k0); } }
+    let c = st.kinds.get(kind + '|' + coat); if (!c) { c = G.makeCreature(kind, look, { portrait: true, farm: true }); c.build?.(); st.kinds.set(kind + '|' + coat, c); if (st.kinds.size > 9) { const k0 = st.kinds.keys().next().value; st.kinds.get(k0).dispose?.(); st.kinds.delete(k0); } }
     st.scene.background = new THREE.Color(bg); st.scene.add(c.root); c.root.position.set(0, 0, 0); c.root.rotation.y = turn; c.root.visible = true; c.play?.('idle', { loop: true }); c.setMove?.(0); for (let i = 0; i < 3; i++) c.update?.(0.05, { camDist: 2 }); extra?.(c, st.scene); c.root.updateMatrixWorld(true);
-    const s = kindOf(kind).size, h = Math.max(s.h, s.r * 1.25), d = h * 1.62 / Math.tan((26 * Math.PI) / 360) * 0.62 + s.r; st.cam.position.set(0, h * 0.72 + d * 0.16, d); st.cam.lookAt(0, h * 0.47, 0); st.cam.updateMatrixWorld();
+    const s = kindOf(kind).size, tall = c.height || s.h, big = Math.max(tall, (c.radius || s.r * 0.55) * 3), d = big * 0.62 / Math.tan((26 * Math.PI) / 360) + (c.radius || s.r * 0.55); st.cam.position.set(0, tall * 0.5 + d * 0.16, d); st.cam.lookAt(0, tall * 0.49, 0); st.cam.updateMatrixWorld();
     r.setScissorTest(true); r.setViewport(0, 0, W, W); r.setScissor(0, 0, W, W); r.render(st.scene, st.cam); cv.getContext('2d').drawImage(r.domElement, 0, r.domElement.height - n, n, n, 0, 0, n, n);
     r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight); st.scene.remove(c.root);
   } catch (e) { console.error('[portrait]', e); r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight); }
