@@ -87,7 +87,7 @@ export class Stage {
   /** fn(dt, t) every frame until it returns false or the stage closes. */
   on(fn) { this.ticks.add(fn); return () => this.ticks.delete(fn); }
   leave() { if (this.over || this.noQuit) return; this.G.audio.sfx('close'); this._no(new Quit()); }
-  until(p) { return Promise.race([p, this.quitP]); }
+  until(p) { const r = Promise.race([p, this.quitP]); r.catch(() => {}); return r; }
   wait(s) { return this.until(this.G.sched.wait(s)); }
   tween(d, fn, e) { return this.until(this.G.sched.tween(this.calm ? Math.min(d, 0.3) : d, fn, e)); }
   // ------------------------------------------------------------ camera and picking. All positions are relative to the stage's middle.

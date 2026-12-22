@@ -53,3 +53,18 @@ export async function together(G, f, T, last) {
 }
 /** Three-star score from a fraction. */
 export const starsOf = (v, a = 0.4, b = 0.75) => (v >= b ? 3 : v >= a ? 2 : 1);
+/** Hold the big button, let go at the right moment. → 0..1 */
+export function power(st, label, { speed = 0.55, from = 0.62, to = 0.8, onTick, text = 'Let go in the green', sound } = {}) {
+  const m = st.meter({ label: text, from, to }), b = st.button(label); let on = false, v = 0, end = false, done; const go = () => { if (!on && !end) { on = true; if (sound) st.G.audio.sfx(sound); } }, stop = () => { if (on) { on = false; end = true; done(v); } };
+  b.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); go(); }); addEventListener('pointerup', stop); addEventListener('pointercancel', stop); st._primary = { click: () => (on ? stop() : go()) };
+  return st.until(new Promise((r) => { done = r; st.on((dt) => { if (end) return false; if (on) { v = Math.min(1, v + speed * dt * (st.easy ? 0.55 : 1)); m.set(v); onTick?.(v); if (v >= 1) stop(); } }); })).finally(() => { end = true; m.remove(); b.remove(); st._primary = null; removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); });
+}
+/** How close a power was to its zone: 1 inside, less outside. */
+export const fit = (v, from, to) => (v < from ? Math.max(0.15, v / from) : v <= to ? 1 : Math.max(0.2, 1 - (v - to) * 3));
+/** A tidy throwing game: n throws at bouncing marks. kind(i) → mesh of a mark, ball() → mesh to throw. */
+export async function toss(st, { ball, mark, spots, n = 8, wallZ = -1.6, onHit, tell }) {
+  const G = st.G, T = spots.map(([x, y, r = 0.42], i) => { const m = mark(i); m.position.set(x, y, wallZ); st.group.add(m); return { i, m, x, y: y + 0.25, z: wallZ, r, y0: y, x0: x }; }); let left = n, hits = 0, fin; const all = new Promise((r) => { fin = r; }), upd = () => st.score(`${hits} hits &nbsp; ${pips(left, n)}`); upd(); st.tell(tell);
+  st.on((dt, t) => { for (const q of T) { if (q.down) continue; q.x = q.x0 + (st.easy ? 0 : Math.sin(t * 0.9 + q.i * 1.7) * 0.28); q.m.position.x = q.x; } });
+  const th = thrower(st, { make: ball, wallZ, targets: () => T.filter((q) => !q.down).map((q) => ({ x: q.x, y: q.y, z: q.z, r: q.r, hit: () => { q.down = 1; hits++; upd(); G.audio.sfx('pop'); st.burst(q.x, q.y, q.z + 0.2, { n: 14, up: 2 }); onHit?.(q); st.tween(0.35, (k) => { q.m.scale.setScalar(1 - k * 0.98); }).catch(() => {}); G.sched.after(1.3, () => { q.down = 0; q.m.scale.setScalar(1); }); } })), onThrow: () => { left--; upd(); if (!left) G.sched.after(1.1, fin); }, each: 0.5 });
+  const tap = st.button('Throw', null); tap.el.style.display = 'none'; await st.until(all); th.stop(); tap.remove(); st.score(null); return hits;
+}

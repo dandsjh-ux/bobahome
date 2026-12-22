@@ -61,6 +61,8 @@ export default {
   counts() { let tilled = 0, planted = 0, watered = 0; const T = this.T; for (let i = 0; i < SIZE; i++) if (T.soil[i]) { tilled++; if (T.crop[i]) { planted++; if (T.wet[i]) watered++; } } return { tilled, planted, watered }; },
   ripe(i) { const c = this.T.crop[i]; return !!c && this.T.age[i] >= CROPS[CROP_LIST[c - 1]].days; },
   cropsReady() { let n = this.s.giants.length; for (let i = 0; i < SIZE; i++) if (this.ripe(i)) n++; return n; },
+  /** A flower in bloom, near which butterflies like to be. */
+  flowerSpot(colour) { const l = Object.entries(this.s.flowers).filter(([, f]) => this._bloom(f) && (!colour || f.c === colour)); if (!l.length) return null; const i = +l[Math.floor(l.length / 2)][0]; return { x: tx(i) + 0.5, z: tz(i) + 0.5 }; },
   flowers() { let total = 0, white = 0; for (const f of Object.values(this.s.flowers)) if (this._bloom(f)) { total++; if (f.c === 'white') white++; } return { total, white }; },
   fruiting() { return this.s.trees.some((t) => this._fruit(t)); },
   waterAll() { const T = this.T; for (let i = 0; i < SIZE; i++) if (T.soil[i] && !T.wet[i]) { T.wet[i] = 1; this._show(i); } this.dirty = true; },

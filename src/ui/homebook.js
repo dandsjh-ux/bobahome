@@ -7,7 +7,6 @@ import { BUILDS } from '../systems/builder.js';
 import { PLOTS, SHOPS, HOME, COTTAGE, frontOf, shop, GREEN, WOOD_CLEARING, COVE, BROOK, PATHS } from '../world/layout.js';
 import { SEASONS } from '../core/time.js';
 const ANIMALS = { hen: 'Hen', duck: 'Duck', rabbit: 'Rabbit', goat: 'Goat', sheep: 'Sheep', cow: 'Cow', pony: 'Pony', bees: 'Bees', kitten: 'Kitten', puppy: 'Puppy' };
-const VISITORS = { butterfly: ['Butterflies', '10 flowers in bloom'], bluebird: ['Bluebirds', 'A bird bath and a fruiting tree'], firefly: ['Fireflies', 'A summer dusk and tall grass'], dormouse: ['Dormouse', 'A leaf pile left through autumn'], owl: ['Barn owl', 'A clear winter night and a nest box'], moth: ['Moon moth', 'Three white flowers and a full moon'] };
 const FESTS = { blossom: 'Blossom Picnic', seedfair: 'Seed Fair', regatta: 'Lantern Regatta', derby: 'Fishing Derby', harvest: 'Harvest Table', moon: 'Moon Night', snowbear: 'Snow Bear Contest', longnight: 'The Long Night' };
 export default {
   id: 'homebook', init(G) { G.homebook = this; this.G = G; },
@@ -27,7 +26,7 @@ export default {
       { id: 'rooms', name: 'Rooms', icon: 'home', all: Object.entries(BUILDS).filter(([, b]) => b.group === 'house').map(([id, b]) => ({ id, name: b.name, clue: b.note })) },
       { id: 'keepsakes', name: 'Keepsakes', icon: 'star', all: PLOTS.filter((p) => p.level >= 0).map((p) => ({ id: p.id, icon: 'keep_' + p.id, name: G.farm?.keepsakeName?.(p.id) || p.name, clue: 'Clear ' + p.name })) },
       { id: 'animals', name: 'Animals', icon: 'hen', all: Object.entries(ANIMALS).map(([id, name]) => ({ id, name, clue: id === 'kitten' || id === 'puppy' ? 'Someone may turn up' : 'Alder’s Barnyard' })) },
-      { id: 'visitors', name: 'Garden visitors', icon: 'butterfly', all: Object.entries(VISITORS).map(([id, [name, clue]]) => ({ id, name, clue })) },
+      { id: 'visitors', name: 'Garden visitors', icon: 'butterfly', all: (G.visitors?.list || []).map(({ id, name, clue }) => ({ id, name, clue })) },
       { id: 'stars', name: 'Constellations', icon: 'telescope', all: (G.stars?.list || []).map((c) => ({ id: c.id, icon: 'star', name: c.name, clue: SEASONS[c.season] + ' nights' })) },
       { id: 'festivals', name: 'Festivals', icon: 'fest_blossom', all: Object.entries(FESTS).map(([id, name], i) => ({ id, icon: 'fest_' + id, name, clue: `${SEASONS[i >> 1]} ${i % 2 ? 13 : 7}` })) },
     ];
