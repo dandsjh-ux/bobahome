@@ -35,21 +35,21 @@ export const wardrobe = (G) => (G.state.wardrobe ??= {});
 export function have(G, g) {
   if (g.kind === 'item') return G.count(g.id);
   if (g.kind === 'furn') { const h = G.house; const n = h?.count?.(g.id) ?? h?.owned?.(g.id) ?? h?.has?.(g.id) ?? 0; return n === true ? 1 : Number(n) || 0; }
-  if (g.kind === 'cloth') { const w = wardrobe(G)[g.id]; if (!w) return 0; return g.colour === undefined ? 1 : (w.colours || []).includes(g.colour) ? 1 : 0; }
+  if (g.kind === 'cloth') { const w = wardrobe(G)[g.id]; if (!w) return 0; return w === true || g.colour === undefined || !w.colours ? 1 : w.colours.includes(g.colour) ? 1 : 0; }
   return 0;
 }
 /** Hand something over. Nothing is ever lost: furniture waits here if the house cannot take it yet. */
 export function give(G, g, n = 1, quiet = true) {
   if (g.kind === 'item') G.add(g.id, n, { quiet });
   else if (g.kind === 'furn') { if (G.house?.give) G.house.give(g.id, n); else { const h = (G.state.shops.held ??= {}); h[g.id] = (h[g.id] || 0) + n; } }
-  else if (g.kind === 'cloth') { const w = (wardrobe(G)[g.id] ??= { colours: [] }); w.colours ??= []; const c = g.colour ?? clothOf(G, g.id)?.colours?.[0]; if (c !== undefined && !w.colours.includes(c)) w.colours.push(c); G.bus.emit('cloth', g.id, c); }
+  else if (g.kind === 'cloth') { const w = (wardrobe(G)[g.id] ??= { colours: [] }); if (w === true) return; w.colours ??= []; const c = g.colour ?? 0; if (c !== undefined && !w.colours.includes(c)) w.colours.push(c); G.bus.emit('cloth', g.id, c); }
   G.dirty = true;
 }
 /** Picture for any good, or a parcel entry. */
 export function goodPic(G, g) {
   if (g.pic) return g.pic; if (g.kind === 'item') return icon(g.id);
   if (g.kind === 'furn') { const f = furnOf(G, g.id); return typeof f?.icon === 'string' && f.icon.startsWith('<') ? f.icon : G.house?.pic?.(g.id) || icon(typeof f?.icon === 'string' ? f.icon : g.id); }
-  if (g.kind === 'cloth') { const c = clothOf(G, g.id); return G.outfits?.pic?.(g.id, g.colour) || G.outfits?.icon?.(g.id, g.colour) || art.cloth(c?.slot, colourOf(g.colour ?? c?.colours?.[0]), hashStr(g.id)); }
+  if (g.kind === 'cloth') { const c = clothOf(G, g.id), u = G.outfitPicture?.(g.id, g.colour ?? 0, 150); if (u) return `<img alt="" src="${u}" style="width:100%;height:100%;object-fit:contain">`; return art.cloth(c?.slot, colourOf(g.colour ?? c?.colours?.[0]), hashStr(g.id)); }
   return art.box();
 }
 export const goodName = (G, g) => g.name || (g.kind === 'item' ? item(g.id).name : g.kind === 'furn' ? furnOf(G, g.id)?.name : clothOf(G, g.id)?.name) || 'A surprise';

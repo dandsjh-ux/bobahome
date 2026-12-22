@@ -33,7 +33,7 @@ export default {
     this.lights = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffc27a, 0, 4, 1.4); l.visible = false; G.scene.add(l); return l; }); registerUses(G, this);
     for (const id in ROOMS) if (this.open(id)) this.addRoom(id); this._garden();
     G.world.addSpot({ id: 'cottage_in', x: COTTAGE.door.x, z: COTTAGE.door.z, r: 1.7, h: 1.3, priority: 0.4, icon: 'door', label: 'Go in', act: () => this.go('main', 'out') });
-    G.bus.on('built', (id) => { if (ROOMS[id]) { this.addRoom(id); if (id === 'stairs') this.addRoom('landing'); for (const r in this.R) this._shell(r); this.score(); } });
+    G.bus.on('built', (id) => { if (ROOMS[id]) { this.addRoom(id); if (id === 'stairs') this.addRoom('landing'); for (const r in this.R) if (r !== 'out') this._shell(r); this.score(); } });
     G.bus.on('loc', (loc) => { const on = loc.startsWith('h_'); for (const l of this.lights) l.visible = on; G.light?.setIndoor?.(on); if (on) this._lamps(); });
     if (!this.s.best) this.s.best = this.cosiness();
   },
@@ -137,7 +137,7 @@ export default {
     this.lights.forEach((l, i) => { const it = this._lit[i]; if (!it) { l.intensity = 0; return; } const q = FURN[it.i].light, v = turned(0, it.w ? 0.35 : 0.25, it.a); l.position.set(it.x + v.x, it.y + q.y + 0.1, it.z + v.z); l.distance = q.r * 1.5; });
   },
   update(G, dt) {
-    if (this._later && G.farm) { const f = this._later; this._later = null; f(); } this.decor.update(dt); const id = this.here; if (this.sat) { const m = G.input.move, P = G.player; if ((m.mag > 0.2 && !G.locked) || P.path || Math.hypot(P.pos.x - this.sat.x, P.pos.z - this.sat.z) > 0.3) { const t = P.path?.at?.(-1); this.unseat(); if (t) P.walkTo(t.x, t.z); } } if (!id) return; const R = this.R[id], C = G.camera.position;
+    if (this._later && G.farm) { const f = this._later; this._later = null; f(); } this.decor.update(dt); const id = this.here; if (this.sat) { const m = G.input.move, P = G.player; if ((m.mag > 0.2 && !G.locked) || P.path || Math.hypot(P.pos.x - this.sat.x, P.pos.z - this.sat.z) > 0.3) { const t = P.path?.pts.at(-1); this.unseat(); if (t) P.walkTo(t.x, t.z); } } if (!id) return; const R = this.R[id], C = G.camera.position;
     for (const w of ['n', 'e', 's', 'w']) { const q = R.walls[w], on = (C.x - q.x) * q.n.x + (C.z - q.z) * q.n.z > 1.1; if (R.seen[w] !== on) { R.seen[w] = on; q.top.visible = on; for (const m of R.hang[w]) m.visible = on; } }
     const dark = G.time.dark, fl = 0.94 + Math.sin(this.t * 9) * 0.03 + Math.sin(this.t * 23) * 0.03; this.t += dt; this.lights.forEach((l, i) => { const it = this._lit?.[i]; if (!it) return; const f = FURN[it.i], q = f.light, day = q.day ?? 0.12; l.intensity = q.k * (day + (1 - day) * dark) * 5.5 * (['hearth', 'stove', 'oven'].includes(it.i) ? fl : 1); });
     if ((this._vt = (this._vt || 0) + dt) > 1) { this._vt = 0; this.view.paint(G); }

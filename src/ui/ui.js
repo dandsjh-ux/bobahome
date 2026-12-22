@@ -96,7 +96,7 @@ export class UI {
       for (let i = 0; i < lines.length; i++) {
         const last = i === lines.length - 1 && choices;
         const p = this.bubble(who, lines[i], { tap: !last, name: name ?? who?.name, colour: who?.colour, dur: 1e9 });
-        if (last) { p.bubble.n.classList.add('tap'); p.bubble.tap = true; answer = await new Promise((res) => { const c = el('div.choices', {}, choices.map((o) => el('button.btn' + (o.kind ? '.' + o.kind : i ? '' : ''), { onclick: (e) => { e.stopPropagation(); G.audio.sfx('tap'); res(o.id); } }, o.icon ? ico(o.icon) : null, o.text))); c.addEventListener('pointerdown', (e) => e.stopPropagation()); p.bubble.inner.append(c); p.bubble.choices = choices; p.bubble.pick = res; this._choice = p.bubble; }); this._choice = null; p.close(); }
+        if (last) { p.bubble.n.classList.add('tap'); p.bubble.tap = true; answer = await new Promise((res) => { const c = el('div.choices', {}, choices.map((o) => el('button.btn' + (o.kind ? '.' + o.kind : i ? '' : ''), { onclick: (e) => { e.stopPropagation(); G.audio.sfx('tap'); res(o.id); } }, o.icon ? ico(o.icon) : null, o.text))); c.addEventListener('pointerdown', (e) => e.stopPropagation()); this.root.append(c); p.bubble.choices = choices; p.bubble.pick = res; this._choice = p.bubble; }); this._choice = null; this.root.querySelectorAll(':scope > .choices').forEach((q) => q.remove()); p.close(); }
         else await p;
       }
     } finally { if (hold) { G.time.release(tok); G.unlock(tok); } if (!this._story) this.root.classList.remove('story'); }
@@ -176,8 +176,8 @@ export class UI {
   }
   price(n) { return el('span.pr', {}, ico('button'), String(n)); }
   /** Choose something from the backpack. filter(key) → boolean. Resolves with an item key or null. */
-  pickItem({ title = 'Choose something', filter = () => true, empty = 'Nothing in the backpack fits.', price } = {}) {
-    return new Promise((res) => { let ans = null; const keys = Object.keys(this.G.state.inv).filter((k) => this.G.state.inv[k] > 0 && filter(k)); const w = this.window({ title, icon: 'backpack', body: keys.length ? el('div.grid', {}, keys.map((k) => this.tile(k, { n: this.G.state.inv[k], price: price ? price(k) : undefined, onclick: () => { ans = k; w.close(); } }))) : el('div.empty', { text: empty }), onClose: () => res(ans) }); });
+  pickItem({ title = 'Choose something', filter = () => true, empty = 'Nothing in the backpack fits.', price, note } = {}) {
+    return new Promise((res) => { let ans = null; const keys = Object.keys(this.G.state.inv).filter((k) => this.G.state.inv[k] > 0 && filter(k)); const w = this.window({ title, icon: 'backpack', body: keys.length ? el('div.grid', {}, keys.map((k) => { const t = this.tile(k, { n: this.G.state.inv[k], price: price ? price(k) : undefined, onclick: () => { ans = k; w.close(); } }), q = note?.(k); if (q) t.append(el('small', { text: q, style: { color: 'var(--leaf2)', fontSize: '15px', fontWeight: 700 } })); return t; })) : el('div.empty', { text: empty }), onClose: () => res(ans) }); });
   }
   /** Fade to cream, run fn, fade back. */
   async fade(fn, text = '') { this.fadeBox.textContent = text; this.fadeBox.classList.add('on'); this.G.lock('fade'); this.G.time.hold('fade'); await this.G.sched.wait(text ? 1.3 : 0.4); try { await fn?.(); } finally { await this.G.sched.wait(0.12); this.fadeBox.classList.remove('on'); this.G.unlock('fade'); this.G.time.release('fade'); } }

@@ -1,7 +1,7 @@
 import { svg, P } from './icons/pen.js';
 import { GROW, BLOOM, seedOf, flowerSeed, sapling, potted } from './icons/grow.js';
 import { GOODS } from './icons/goods.js';
-import { CROPS, TREES, FLOWER_COLOURS } from '../data/items.js';
+import { ITEMS, CROPS, TREES, FLOWER_COLOURS } from '../data/items.js';
 import { DISH, dishIcon, familyDish, guessDish, KIND } from './icons/dishes.js';
 import { FACES } from './icons/faces.js';
 import { THINGS } from './icons/things.js';
@@ -15,6 +15,7 @@ function draw(id) { let m;
  if (FACES[id]) return svg(FACES[id]);
  if (id.startsWith('k:')) return svg(dishIcon({kind:id.slice(2)}));
  if (DISH[id]) return svg(dishIcon({kind:DISH[id][0],colours:DISH[id][1],topping:DISH[id][2]}));
+ if (ITEMS[id]?.art?.kind) return svg(dishIcon(ITEMS[id].art));
  if (id.includes('~')) return svg(familyDish(id));
  if (id.startsWith('g:')) return svg(guessDish(id.slice(2)));
  if (GOODS[id]) return svg(GOODS[id]);
