@@ -79,3 +79,7 @@ export class Sched {
   tween(dur, fn, e = ease.inOut) { return new Promise((r) => { const t = { tw: 0, dur, step: (dt) => { t.tw += dt; const k = clamp(t.tw / dur); fn(e(k), k); if (k >= 1) { this.list.delete(t); r(); } } }; this.list.add(t); fn(e(0), 0); }); }
   tick(dt) { for (const t of [...this.list]) { if (!this.list.has(t)) continue; try { if (t.step) t.step(dt); else { t.left -= dt; if (t.left <= 0) { this.list.delete(t); t.fn(); } } } catch (e) { console.error('[sched]', e); this.list.delete(t); } } }
 }
+/** A spoken line may begin with the face to pull while saying it: '[happy] Hello!'. Returns [face or null, the words]. */
+export function moodOf(text) { const m = /^\[([a-z]+)\]\s*/.exec(text || ''); return m ? [m[1], text.slice(m[0].length)] : [null, text]; }
+/** Seconds a player needs to read some words without hurrying. */
+export const readTime = (text, max = 14) => Math.min(max, Math.max(2.5, 2 + text.length * 0.065));

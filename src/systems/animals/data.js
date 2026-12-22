@@ -48,11 +48,11 @@ export const coatOf = (kind, coatId) => { const K = kindOf(kind); return K.coats
 
 /** Five temperaments. Weights steer what an animal likes doing. */
 export const TEMPERS = {
-  cuddly: { name: 'Cuddly', line: 'Leans on you when you stop.', meet: 'leans against your leg straight away', w: { wander: 1, eat: 1, nap: 1, follow: 3, play: 0.6 } },
-  playful: { name: 'Playful', line: 'Never walks if it can bounce.', meet: 'bounces twice round your feet', w: { wander: 1.4, eat: 0.8, nap: 0.4, follow: 1, play: 3 } },
-  sleepy: { name: 'Sleepy', line: 'Can nap standing up.', meet: 'yawns, then smiles, then yawns', w: { wander: 0.6, eat: 1, nap: 3.4, follow: 0.5, play: 0.2 } },
-  nosy: { name: 'Nosy', line: 'Checks every pocket twice.', meet: 'has already found your pocket', w: { wander: 1.7, eat: 1.5, nap: 0.6, follow: 1.8, play: 0.8 } },
-  shy: { name: 'Shy', line: 'Likes slow paws and quiet voices.', meet: 'peeps out from behind Alder', w: { wander: 1.2, eat: 1.3, nap: 1, follow: 0.4, play: 0.5 } },
+  cuddly: { name: 'Cuddly', line: 'Loves to lean on you whenever you stand still.', meet: 'leans against your leg straight away', w: { wander: 1, eat: 1, nap: 1, follow: 3, play: 0.6 } },
+  playful: { name: 'Playful', line: 'Would never walk when it could bounce instead.', meet: 'bounces twice round your feet', w: { wander: 1.4, eat: 0.8, nap: 0.4, follow: 1, play: 3 } },
+  sleepy: { name: 'Sleepy', line: 'Can have a snooze while standing up.', meet: 'gives a yawn, then a smile, then another yawn', w: { wander: 0.6, eat: 1, nap: 3.4, follow: 0.5, play: 0.2 } },
+  nosy: { name: 'Nosy', line: 'Likes to check every pocket, and then check again.', meet: 'has already found your pocket', w: { wander: 1.7, eat: 1.5, nap: 0.6, follow: 1.8, play: 0.8 } },
+  shy: { name: 'Shy', line: 'Is happiest with slow paws and quiet voices.', meet: 'peeps out from behind Alder', w: { wander: 1.2, eat: 1.3, nap: 1, follow: 0.4, play: 0.5 } },
 };
 export const TEMPER_IDS = Object.keys(TEMPERS);
 
@@ -72,8 +72,8 @@ export const JUMPS = [{ x: 52.3, z: 13.4, a: 0.15 }, { x: 56, z: 10.8, a: Math.P
 
 export const SADDLES = [{ id: 'berry', name: 'Berry blanket', col: '#D9486E', trim: '#FFF7E8', price: 80 }, { id: 'moss', name: 'Moss blanket', col: '#6d8f4e', trim: '#f4e2b0', price: 80 }, { id: 'sky', name: 'Sky blanket', col: '#6fb3dc', trim: '#fffdf6', price: 80 }, { id: 'star', name: 'Starry blanket', col: '#4b5d8c', trim: '#ffd65c', price: 160 }, { id: 'patch', name: 'Patchwork blanket', col: '#f0a24f', trim: '#8f78b8', price: 160 }];
 export const TACK = [
-  { id: 'softbrush', name: 'Soft brush', price: 120, note: 'Every brushing makes them a little happier.' },
-  { id: 'cart', name: 'Two-seat cart', price: 450, need: 'pony', note: 'A pony takes you both to Thimblebrook and back.' },
+  { id: 'softbrush', name: 'Soft brush', price: 120, note: 'Every time you brush them, they feel a little bit happier.' },
+  { id: 'cart', name: 'Two-seat cart', price: 450, need: 'pony', note: 'A pony can pull you both to Thimblebrook and back again.' },
 ];
 const OK = { bird: ['grain', 'nut', 'berry', 'leafy', 'veg', 'fruit'], grazer: ['veg', 'fruit', 'grain', 'leafy', 'herb', 'flower'], kitten: ['fish', 'dairy', 'milk'], puppy: ['bread', 'dairy', 'fruit', 'root', 'protein'] };
 /** Will this animal eat that? Nothing hot, no chocolate, no mushrooms. */

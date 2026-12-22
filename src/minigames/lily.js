@@ -9,7 +9,7 @@ class Lily {
   lay() { const { W, H } = this.F; this.L = { cx: W / 2, y: H - 190, dx: Math.min(150, (W - 260) / N), dy: 128 }; this.F.redraw(); }
   resize() { this.lay(); }
   row(i) { if (i < 2) { this.rows[i] = { p: [1, 1, 1, 1, 1], f: -1 }; return; } this.safe = clamp(this.safe + Math.floor(rand() * 3) - 1, 0, N - 1); const p = [0, 0, 0, 0, 0].map((_, j) => (j === this.safe || rand() < Math.max(0.2, 0.5 - i * 0.004) ? 1 : 0)); if (p.every(Boolean)) p[(this.safe + 2) % N] = 0; this.rows[i] = { p, f: rand() < 0.42 ? this.safe : -1, k: rand() }; }
-  start() { this.F.bubble('nori', 'Tap left or right to lean. The river does the rest!', 130, 260, { dur: 3 }); }
+  start() { this.F.bubble('nori', 'Tap left or right to lean, and the river will do the rest!', 130, 260, { dur: 3 }); }
   steer(d) { this.st = clamp(d, -1, 1); this.F.sfx('tick', { vol: 0.35, rate: 1.3 }); }
   down(p) { this.px = p.x; const x = this.X(this.lane); this.steer(p.x < x - 34 ? -1 : p.x > x + 34 ? 1 : 0); }
   move(p) { if (Math.abs(p.x - this.px) > 40) { this.steer(Math.sign(p.x - this.px)); this.px = p.x; } }
@@ -20,7 +20,7 @@ class Lily {
     if ((this.wait -= dt) <= 0) { this.lane = clamp(this.lane + this.st, 0, N - 1); this.st = 0; this.hop = true; this.k = 0; this.hops++; F.sfx('boop', { vol: 0.5, rate: 1.1 + this.lane * 0.08 }); const nx = this.rows[this.r + 1].p, o = [this.ml, this.ml - 1, this.ml + 1].filter((l) => l >= 0 && l < N && nx[l] && Math.abs(l - this.lane) <= 2), pick = o.find((l) => l !== this.lane) ?? o[0]; this.ml = pick ?? clamp(this.lane + (this.ml > this.lane ? 1 : -1), 0, N - 1); this.row(this.r + 12); this.wait = (F.relaxed ? 0.85 : Math.max(0.3, 0.6 - this.hops * 0.0045)); }
   }
   land() {
-    const F = this.F, q = this.rows[this.r], x = this.X(this.lane), y = this.L.y; if (!q.p[this.lane]) { F.miss(); this.wet = 0.95; F.sfx('splash'); F.burst(x, y, { kind: 'drop', cols: ['#fff', '#BFE6F5', '#7CBFE0'], n: 18, v: 300, up: 160 }); F.pop('Splosh!', x, y - 60, { size: 36 }); q.p[this.lane] = 1; this.wait = 0.75; if (rand() < 0.6) F.bubble(F.mate, ['How is the water?', 'Bear overboard!', 'You found the deep bit.'][Math.floor(rand() * 3)], this.X(this.ml), y - 90, { dur: 1.4 }); return; }
+    const F = this.F, q = this.rows[this.r], x = this.X(this.lane), y = this.L.y; if (!q.p[this.lane]) { F.miss(); this.wet = 0.95; F.sfx('splash'); F.burst(x, y, { kind: 'drop', cols: ['#fff', '#BFE6F5', '#7CBFE0'], n: 18, v: 300, up: 160 }); F.pop('Splosh!', x, y - 60, { size: 36 }); q.p[this.lane] = 1; this.wait = 0.75; if (rand() < 0.6) F.bubble(F.mate, ['And how is the water today?', 'Bear overboard!', 'You’ve found the deep bit!'][Math.floor(rand() * 3)], this.X(this.ml), y - 90, { dur: 1.4 }); return; }
     F.sfx('plop', { vol: 0.35, rate: 1.3 }); const n = F.hit(x, y - 30); F.add(4 + Math.min(4, Math.floor(n / 6))); q.sq = 1; if (q.f === this.lane) { q.f = -1; F.add(12, x, y - 70); F.sfx('sparkle', { rate: 1.1 }); F.burst(x, y - 20, { kind: 'petal', cols: ['#F79AC0', '#FFC9DC', '#fff'], n: 12 }); } if (this.ml === this.lane) { F.add(6, x, y - 100, { size: 26 }); F.burst(x, y - 60, { kind: 'heart', cols: ['#F48FB1'], n: 5, up: 80 }); if (rand() < 0.3) F.bubble(F.mate, 'Budge up!', x, y - 90, { dur: 1 }); }
   }
   draw(c) {
@@ -33,11 +33,11 @@ class Lily {
 }
 const riv = (c) => wash(c, 0, 0, 300, 220, '#7CC4DC', '#5FAFD0');
 export default {
-  id: 'mg_lily', name: 'Lily Hop', who: 'nori', time: 60, min: 20, stars: [350, 650], hello: 'Wet paws, warm heart. Mind the gaps, eh?', blurb: 'Hop upstream from pad to pad and gather the pink lilies.', cheer: ['You swam a fair bit of that. Good for the fur!', 'Light on your feet, for a pair of cushions.', 'Hopped like proper frogs! My mother would weep.'],
+  id: 'mg_lily', name: 'Lily Hop', who: 'nori', time: 60, min: 20, stars: [350, 650], hello: 'Wet paws and warm hearts, eh? Just mind the gaps!', blurb: 'Hop up the river from pad to pad, and gather the pink lilies.', cheer: ['You swam a good bit of that. It’s very good for the fur!', 'Very light on your feet, for a pair of squashy cushions.', 'You hopped like proper frogs! My mother would weep with joy.'],
   how: [
-    { t: 'You hop by yourself. Tap a side to lean that way.', d: (c, t, F) => { riv(c); for (const [x, y] of [[96, 170], [206, 80]]) { c.save(); c.translate(x, y); pad(c, 0.95, x > 100 ? 2 : 0); c.restore(); } const k = clamp((t % 2) * 1.4 - 0.8); c.save(); c.translate(96 + 110 * k, 118 - 90 * k - Math.sin(k * 3.14) * 34); c.scale(0.5, 0.5); F.who(c, 'ba', { arms: k > 0 && k < 1 ? 'up' : 'rest', mood: 'happy' }); c.restore(); hand(c, 244, 176, 0.95, t % 2 < 0.6 ? 1 : 0); } },
-    { t: 'The ring shows where you will land. Red means water!', d: (c, t) => { riv(c); const g = t % 2.4 > 1.2; for (const x of [90]) { c.save(); c.translate(x, 110); pad(c, 1.1); c.restore(); } c.strokeStyle = g ? '#FFE27A' : '#FF9C8A'; c.lineWidth = 7; c.setLineDash([12, 9]); c.lineDashOffset = -t * 40; c.beginPath(); c.ellipse(g ? 90 : 214, 110, 68, 48, 0, 0, TAU); c.stroke(); c.setLineDash([]); } },
-    { t: 'Share a pad with your bear for a little extra.', d: (c, t, F) => { riv(c); c.save(); c.translate(150, 160); pad(c, 1.5, 1); c.restore(); for (const [id, x] of [['bo', 120], ['ba', 182]]) { c.save(); c.translate(x, 98 - Math.abs(Math.sin(t * 5 + x)) * 8); c.scale(0.58, 0.58); F.who(c, id, { arms: 'rest', mood: 'happy' }); c.restore(); } } },
+    { t: 'You hop all by yourself. Tap a side to lean.', d: (c, t, F) => { riv(c); for (const [x, y] of [[96, 170], [206, 80]]) { c.save(); c.translate(x, y); pad(c, 0.95, x > 100 ? 2 : 0); c.restore(); } const k = clamp((t % 2) * 1.4 - 0.8); c.save(); c.translate(96 + 110 * k, 118 - 90 * k - Math.sin(k * 3.14) * 34); c.scale(0.5, 0.5); F.who(c, 'ba', { arms: k > 0 && k < 1 ? 'up' : 'rest', mood: 'happy' }); c.restore(); hand(c, 244, 176, 0.95, t % 2 < 0.6 ? 1 : 0); } },
+    { t: 'The ring shows where you’ll land. Red means splash!', d: (c, t) => { riv(c); const g = t % 2.4 > 1.2; for (const x of [90]) { c.save(); c.translate(x, 110); pad(c, 1.1); c.restore(); } c.strokeStyle = g ? '#FFE27A' : '#FF9C8A'; c.lineWidth = 7; c.setLineDash([12, 9]); c.lineDashOffset = -t * 40; c.beginPath(); c.ellipse(g ? 90 : 214, 110, 68, 48, 0, 0, TAU); c.stroke(); c.setLineDash([]); } },
+    { t: 'Share a pad with your bear for a bonus.', d: (c, t, F) => { riv(c); c.save(); c.translate(150, 160); pad(c, 1.5, 1); c.restore(); for (const [id, x] of [['bo', 120], ['ba', 182]]) { c.save(); c.translate(x, 98 - Math.abs(Math.sin(t * 5 + x)) * 8); c.scale(0.58, 0.58); F.who(c, id, { arms: 'rest', mood: 'happy' }); c.restore(); } } },
   ], create: (F) => new Lily(F),
 };
 void [PAL, text];

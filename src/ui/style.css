@@ -67,11 +67,13 @@ body.left #act{right:auto;left:calc(26px + var(--safeL))}body.left #ring{right:a
 
 /* speech bubbles */
 .bub{left:0;top:0;will-change:transform;pointer-events:none;z-index:5}
-.bub>div{position:absolute;left:0;bottom:0;transform:translate(-50%,-14px);width:max-content;max-width:min(330px,60vw)}
-.bub .b{background:#fffdf6;color:var(--ink);padding:13px 20px 12px;border-radius:30px 26px 32px 24px/26px 32px 24px 30px;border:3.5px solid var(--cocoa);font:700 19px/1.25 'Nunito';text-align:center;box-shadow:0 5px 0 rgba(90,59,46,.18);animation:pop .28s cubic-bezier(.3,1.6,.5,1);position:relative;transform-origin:50% 100%}
+.bub>div{position:absolute;left:0;bottom:0;transform:translate(-50%,-14px);width:max-content;max-width:min(430px,72vw)}
+.bub .b{background:#fffdf6;color:var(--ink);padding:13px 20px 12px;border-radius:30px 26px 32px 24px/26px 32px 24px 30px;border:3.5px solid var(--cocoa);font:700 19px/1.32 'Nunito';text-wrap:pretty;text-align:center;box-shadow:0 5px 0 rgba(90,59,46,.18);animation:pop .28s cubic-bezier(.3,1.6,.5,1);position:relative;transform-origin:50% 100%}
 body.big .bub .b{font-size:22px}
 .bub .b svg.tail{position:absolute;left:50%;top:calc(100% - 3px);width:34px;height:24px;margin-left:-14px;overflow:visible}
 .bub .who{position:absolute;left:18px;top:-15px;background:var(--who,var(--leaf));color:#fff;font:700 15px/1 'Baloo 2';padding:5px 12px 3px;border-radius:12px;transform:rotate(-2deg)}
+.bub .b.face{padding-left:30px}.bub .b.face .who{left:56px}
+.bub .mug{position:absolute;left:-38px;top:-34px;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#dff0d8;border:3.5px solid var(--cocoa);box-shadow:0 3px 0 rgba(90,59,46,.18)}.bub .mug img{width:100%;height:100%;display:block}
 .bub.tap{pointer-events:auto;z-index:8}.bub.tap .b{cursor:pointer}
 .bub .more{position:absolute;right:14px;bottom:-13px;background:var(--sun);width:26px;height:26px;border-radius:50%;border:3px solid var(--cocoa);animation:nudge 1s infinite}.bub .more::after{content:'';position:absolute;left:7px;top:4px;border:6px solid transparent;border-top:8px solid var(--cocoa);border-bottom:0;transform:translate(-3px,3px)}
 .bub.think .b{border-radius:40px;border-style:dotted}.bub.think .tail{display:none}.bub.think .b::after,.bub.think .b::before{content:'';position:absolute;background:#fffdf6;border:3px solid var(--cocoa);border-radius:50%}.bub.think .b::after{width:15px;height:15px;left:50%;bottom:-21px}.bub.think .b::before{width:9px;height:9px;left:calc(50% + 10px);bottom:-35px}

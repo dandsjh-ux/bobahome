@@ -1,6 +1,6 @@
 // The interface kit: speech bubbles, story windows, tips, toasts, windows, HUD. Everything is HTML over the 3D view.
 import * as THREE from 'three';
-import { el, esc, clamp } from '../core/util.js';
+import { el, esc, clamp, moodOf, readTime } from '../core/util.js';
 import { hasIcon, icon } from './icons.js';
 import { item, itemName, qualityOf, sellPrice } from '../data/items.js';
 import { PEOPLE } from '../data/people.js';
@@ -59,8 +59,10 @@ export class UI {
   hint(text) { this.hintBox.classList.toggle('on', !!text); if (text) this.hintBox.textContent = text; }
   saved(ok = true) { this.savedTag.textContent = ok ? 'Saved on this device' : 'This device would not save!'; this.savedTag.classList.add('on'); clearTimeout(this._sv); this._sv = setTimeout(() => this.savedTag.classList.remove('on'), 1300); }
   // ------------------------------------------------------------ speech bubbles
-  /** Bubble over an actor (or {x,y,z}, or an Object3D). kind: say | think | shout | tip | emote. tap: waits for a tap. html allowed only through opts.html */
+  /** Bubble over an actor (or {x,y,z}, or an Object3D). kind: say | think | shout | tip | emote. tap: waits for a tap. html allowed only through opts.html.
+   *  Text may start with a face such as '[happy]'. It stays up at least long enough to be read, whatever dur says. */
   bubble(who, text, { kind = 'say', dur, tap = false, name, colour, html, voice = true } = {}) {
+    let mood; [mood, text] = moodOf(text);
     for (const b of [...this.bubbles]) if (b.who === who) this._popBubble(b);
     const box = el('div.b', html ? { html } : { text }); box.insertAdjacentHTML('beforeend', TAIL);
     if (kind === 'tip') box.style.setProperty('--bf', '#fff3c9');
@@ -68,20 +70,27 @@ export class UI {
     if (tap) box.append(el('span.more'));
     const inner = el('div', {}, box), n = el('div.bub.' + kind + (tap ? '.tap' : ''), {}, inner); this.bubLayer.append(n);
     const b = { who, n, inner, tap, kind }; this.bubbles.add(b);
+    if (mood && who?.creature?.face) { who.creature.face(mood); b.mood = who.creature.expr; }
+    if (tap) this._portrait(box, who, mood);
     if (voice && kind !== 'emote' && kind !== 'think' && text) this.G.audio.babble(who?.voice ?? 1, text.length, who);
     if (who?.creature?.talk && kind !== 'think' && kind !== 'emote') { who.creature.talk(true); this.G.sched.after(clamp(text.length * 0.045, 0.5, 2.6), () => who.creature.talk(false)); }
     b.done = new Promise((res) => { b.res = res; });
     if (tap) n.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.advance(); });
-    else b.cancel = this.G.sched.after(dur ?? clamp(1.6 + text.length * 0.055, 2, 6.5), () => this._popBubble(b));
+    else b.cancel = this.G.sched.after(text && kind !== 'emote' ? Math.max(dur ?? 0, readTime(text)) : dur ?? 2, () => this._popBubble(b));
     this._placeBubble(b); return Object.assign(b.done, { bubble: b, close: () => this._popBubble(b) });
   }
-  _popBubble(b) { if (!this.bubbles.has(b)) return; this.bubbles.delete(b); b.cancel?.(); b.n.remove(); b.res(); }
+  _popBubble(b) { if (!this.bubbles.has(b)) return; this.bubbles.delete(b); b.cancel?.(); b.n.remove(); if (b.mood && b.who.creature.expr === b.mood) b.who.creature.face('neutral'); b.res(); }
+  /** A little round picture of whoever is talking, pulling the same face as the words. */
+  _portrait(box, who, mood) {
+    const id = who?.person || (this.G.bears?.bo === who ? 'bo' : this.G.bears?.ba === who ? 'ba' : null), url = id && this.G.portrait?.(id, 96, undefined, mood || 'happy'); if (!url) return;
+    box.classList.add('face'); box.append(el('span.mug', { html: `<img alt="" src="${url}">` }));
+  }
   _placeBubble(b) {
     const w = b.who; if (!w) return;
     if (w.creature) { w.headTop(v); if (!w.visible) { b.n.style.display = 'none'; return; } } else if (w.isObject3D) w.getWorldPosition(v); else v.set(w.x, w.y ?? 1.6, w.z);
     v.project(this.G.camera); const W = innerWidth, H = innerHeight;
     if (v.z > 1) { b.n.style.display = b.tap ? '' : 'none'; if (!b.tap) return; v.set(0, 0.2, 0); }
-    let x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; const bw = b.inner.offsetWidth / 2 + 14, bh = b.inner.offsetHeight + 30;
+    let x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; const mug = b.n.querySelector('.mug') ? 36 : 0, bw = b.inner.offsetWidth / 2 + 14 + mug, bh = b.inner.offsetHeight + 30 + mug;
     const off = x < -80 || x > W + 80 || y < -60 || y > H + 200; b.n.style.display = off && !b.tap ? 'none' : '';
     x = clamp(x, bw, W - bw); y = clamp(y, bh, H - 20); b.px = x; b.py = y; b.w = bw * 2; b.h = bh; b.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
@@ -133,7 +142,7 @@ export class UI {
   }
   async _runTips() { this._tipping = true; const G = this.G; while (this._tips.length) { while (this.busy || G.locked) await G.sched.wait(0.5); const t = this._tips.shift(), p = G.partner; const near = p?.visible && Math.hypot(p.pos.x - G.player.pos.x, p.pos.z - G.player.pos.z) < 9; await this.bubble(near ? p : G.player, t.text, { kind: near ? 'tip' : 'think', dur: t.dur, name: near ? p.name : undefined }); await G.sched.wait(0.6); } this._tipping = false; }
   // ------------------------------------------------------------ toasts and cards
-  toast(text, iconId) { const n = el('div.toast', {}, iconId ? ico(iconId) : null, el('span', { text })); this.toasts.append(n); while (this.toasts.children.length > 5) this.toasts.firstChild.remove(); this.G.sched.after(2.6, () => { n.classList.add('out'); setTimeout(() => n.remove(), 420); }); }
+  toast(text, iconId) { const n = el('div.toast', {}, iconId ? ico(iconId) : null, el('span', { text })); this.toasts.append(n); while (this.toasts.children.length > 5) this.toasts.firstChild.remove(); this.G.sched.after(readTime(text, 8), () => { n.classList.add('out'); setTimeout(() => n.remove(), 420); }); }
   /** Called by the inventory when something is picked up. Joins repeats together. */
   gain(key, n) { const t = this._gain; if (t && t.key === key && t.n.isConnected && !t.n.classList.contains('out')) { t.count += n; t.txt.textContent = `${itemName(key)} ×${t.count}`; return; } const txt = el('span', { text: `${itemName(key)}${n > 1 ? ' ×' + n : ''}` }); const e = el('div.toast', {}, ico(key), txt); this.toasts.append(e); while (this.toasts.children.length > 5) this.toasts.firstChild.remove(); this._gain = { key, n: e, count: n, txt }; this.G.sched.after(2.8, () => { e.classList.add('out'); setTimeout(() => e.remove(), 420); }); }
   /** A celebration card in the middle: new recipe, keepsake, room finished. */
@@ -176,7 +185,7 @@ export class UI {
   }
   price(n) { return el('span.pr', {}, ico('button'), String(n)); }
   /** Choose something from the backpack. filter(key) → boolean. Resolves with an item key or null. */
-  pickItem({ title = 'Choose something', filter = () => true, empty = 'Nothing in the backpack fits.', price, note } = {}) {
+  pickItem({ title = 'Choose something', filter = () => true, empty = 'There’s nothing in your backpack that fits just now.', price, note } = {}) {
     return new Promise((res) => { let ans = null; const keys = Object.keys(this.G.state.inv).filter((k) => this.G.state.inv[k] > 0 && filter(k)); const w = this.window({ title, icon: 'backpack', body: keys.length ? el('div.grid', {}, keys.map((k) => { const t = this.tile(k, { n: this.G.state.inv[k], price: price ? price(k) : undefined, onclick: () => { ans = k; w.close(); } }), q = note?.(k); if (q) t.append(el('small', { text: q, style: { color: 'var(--leaf2)', fontSize: '15px', fontWeight: 700 } })); return t; })) : el('div.empty', { text: empty }), onClose: () => res(ans) }); });
   }
   /** Fade to cream, run fn, fade back. */

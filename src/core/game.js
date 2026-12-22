@@ -63,7 +63,7 @@ export class Game {
   /** Remove n of an item, plain ones first if given a bare id with `any`. Returns true if there were enough. */
   take(key, n = 1, { any = false } = {}) { const inv = this.state.inv; if (any) { if (this.count(key) < n) return false; for (const q of ['', ':1', ':2']) { const k = key + q, u = Math.min(n, inv[k] || 0); if (u) { inv[k] -= u; if (!inv[k]) delete inv[k]; n -= u; } } this.bus.emit('inv'); return true; } if (!this.has(key, n)) return false; inv[key] -= n; if (!inv[key]) delete inv[key]; this.bus.emit('inv'); this.dirty = true; return true; }
   /** Pay. Returns false (with a gentle message) when there are too few buttons. */
-  pay(n, why = 'shop') { if (this.state.buttons < n) { this.audio.sfx('nope'); this.ui.toast(`You need ${n - this.state.buttons} more buttons`, 'button'); return false; } this.state.buttons -= n; this.stat('spent', n); this.audio.sfx('pay'); this.bus.emit('spend', n, why); this.save(); return true; }
+  pay(n, why = 'shop') { if (this.state.buttons < n) { this.audio.sfx('nope'); this.ui.toast(`You’ll need ${n - this.state.buttons} more buttons for that`, 'button'); return false; } this.state.buttons -= n; this.stat('spent', n); this.audio.sfx('pay'); this.bus.emit('spend', n, why); this.save(); return true; }
   earn(n, why = 'sale') { n = Math.round(n); this.state.buttons += n; this.stat('earned', n); this.stat('earned_' + why, n); this.audio.sfx('coins'); this.bus.emit('earn', n, why); this.save(); }
   stat(k, n = 1) { this.state.stats[k] = (this.state.stats[k] || 0) + n; }
   /** Home Book stamp, once each. group: crops dishes fish rooms keepsakes stars forage visitors festivals animals friends */
@@ -90,7 +90,7 @@ export class Game {
       t.day += 1; t.min = 360; t.tired = allNight; const changed = this.time.season !== season0; if (changed) this.bus.emit('season', this.time.season);
       for (const f of Object.values(this.features)) try { await f.morning?.(this, news, { allNight, newSeason: changed }); } catch (e) { console.error(`[morning ${f.id}]`, e); }
       this.news = news; this.bus.emit('day', t.day, { allNight, newSeason: changed, news }); this._write(); Save.snapshot(this.state);
-    }, text ?? (allNight ? 'The sun is coming up already…' : 'Good night…'));
+    }, text ?? (allNight ? 'Oh my, the sun is coming up already…' : 'Good night, sleep tight…'));
     this._night = false; this.unlock('night'); this.time.release('night'); this.bus.emit('awake', { allNight, newSeason: this.time.season !== season0, news: this.news });
   }
   // ---------- frames
@@ -103,7 +103,7 @@ export class Game {
     const s = (this._sl ??= { x: Math.sin(P.heading) * P.vel, z: Math.cos(P.heading) * P.vel, n: 0 }), l = Math.hypot(m.x, m.z) || 1, top = m.mag > 0 ? 2 + m.mag * 5.2 : 0, k = 1 - Math.exp(-dt * (m.mag > 0 ? 2.1 : 0.85));
     s.x += ((m.x / l) * top - s.x) * k; s.z += ((m.z / l) * top - s.z) * k; const v = Math.hypot(s.x, s.z); if (v < 0.15 && !(m.mag > 0)) { s.x = s.z = 0; return true; }
     P.steer(s.x, s.z, dt); if (!P.vel && v > 0.5) { s.x *= -0.4; s.z *= -0.4; if (v > 2.5) this.audio.sfx('boop', { vol: 0.5 }); }
-    s.n += v * dt; if (s.n > 14) { s.n = 0; this.stat('skated'); this.ui.tip('skate', 'Whee! Ice is slippery. Let go early and glide.'); } return true;
+    s.n += v * dt; if (s.n > 14) { s.n = 0; this.stat('skated'); this.ui.tip('skate', 'Whee! Ice is very slippery, so let go early and glide.'); } return true;
   }
   tick(dt) {
     U.uTime.value += dt; this.input.tick(); this.sched.tick(dt); this.time.tick(dt); const P = this.player, m = this.input.move;

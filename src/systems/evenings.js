@@ -16,7 +16,7 @@ import { icon } from '../ui/ui.js';
 const OPEN = 1200, SHUT = 1380, COST = 200, COLS = ['#F4B740', '#D9486E', '#7CBFE0', '#fff3dc', '#5FA55A'];
 const FOOD = ['watermelonice', 'chillicorncakes', 'crispysardines', 'vanillaice', 'honeycake', 'seasidegrill', 'raspberryfool', 'elderflowercordial', 'peafritters', 'cherrytart'];
 const POLES = Array.from({ length: 6 }, (_, i) => { const a = Math.PI * (0.06 + 0.176 * i); return [BANDSTAND.x + Math.cos(a) * 8.6, BANDSTAND.z + Math.sin(a) * 7.4]; });
-const SKY = ['Look up. That one is winking at us.', 'I could listen to this until autumn.', 'Even the moths are dancing.', 'Remember our first summer here?'];
+const SKY = ['[love] Look up there. I think that star is winking at us.', '[love] I could happily listen to this music until autumn.', '[laugh] Look, even the moths have started dancing!', '[happy] Do you remember our very first summer here?'];
 export default {
   id: 'evenings', defaults: () => ({ heard: 0, hosted: 0, times: 0, tip: false }),
   init(G) { G.evenings = this; this.G = G; this.on = null; },
@@ -36,21 +36,21 @@ export default {
   },
   minute(G, min) {
     const on = this.isMarket(); if (on !== this.on) { this.on = on; if (on && !this.m) this._dress(); if (this.m) this.m.visible = on; }
-    if (on && min === OPEN && !G.locked) { G.audio.sfx('bell'); G.ui.toast('The night market is open on the green', 'lantern'); }
+    if (on && min === OPEN && !G.locked) { G.audio.sfx('bell'); G.ui.toast('The night market is open! Come down to the green', 'lantern'); }
   },
-  morning(G, news) { this.on = null; if (G.time.season === 1 && G.time.dayOfSeason === 2) news.push({ icon: 'lantern', text: 'Fig’s night market opens tonight at eight, on every dry summer evening.' }); },
+  morning(G, news) { this.on = null; if (G.time.season === 1 && G.time.dayOfSeason === 2) news.push({ icon: 'lantern', text: 'Fig’s night market opens at eight o’clock tonight, and on every dry summer evening.' }); },
   market() {
     const G = this.G, r = G.dayRng('nightmarket'), mix = (a, n) => [...a].sort(() => r() - 0.5).slice(0, n), lamps = Object.values(FURN).filter((f) => f.price > 0 && /lamp|lantern/.test(f.tags || '')), who = 'fig';
-    const food = mix(FOOD.filter((i) => ITEMS[i] && ITEMS[i].sell <= 130), 5).map((i) => good(i, { base: Math.round(ITEMS[i].sell * 1.3) })), lights = mix(lamps, 6).map((f) => ({ kind: 'furn', id: f.id, name: f.name, base: Math.max(1, Math.round(f.price * 0.8)), desc: f.out ? 'Lovely in the garden. Goes to your storage at home.' : 'Goes to your storage at home.' }));
+    const food = mix(FOOD.filter((i) => ITEMS[i] && ITEMS[i].sell <= 130), 5).map((i) => good(i, { base: Math.round(ITEMS[i].sell * 1.3) })), lights = mix(lamps, 6).map((f) => ({ kind: 'furn', id: f.id, name: f.name, base: Math.max(1, Math.round(f.price * 0.8)), desc: f.out ? 'It would look lovely in the garden. It will wait for you in your storage at home.' : 'It will be waiting in your storage at home.' }));
     const tab = (id, label, pic, groups) => ({ id, label, pic, render: (b, w) => buyTab(G, b, w, id, { groups, who }) });
-    return shopWindow(G, 'market', { title: 'Night market', who, greet: rand.pick(SHOPDATA.market.hello.any), tabs: [tab('food', 'Supper on a stick', art.cloche(), [{ name: 'Hot, cold and sticky', note: 'Different every night', goods: food }]), tab('lights', 'Lanterns', icon('lantern'), [{ name: 'Lights to take home', note: 'A fifth off tonight', goods: lights }]), sellTabFor(G, 'market')] });
+    return shopWindow(G, 'market', { title: 'Night market', who, greet: rand.pick(SHOPDATA.market.hello.any), tabs: [tab('food', 'Tasty supper on a stick', art.cloche(), [{ name: 'Hot things, cold things and sticky things', note: 'Something different every night', goods: food }]), tab('lights', 'Lanterns', icon('lantern'), [{ name: 'Pretty lights to take home', note: 'A fifth off tonight', goods: lights }]), sellTabFor(G, 'market')] });
   },
   /** The slow one that makes everybody look at the sky. */
   async song() {
     const G = this.G, P = G.player, M = G.partner, fig = G.people?.actor?.('fig'), first = this.s.heard !== G.time.day; if (this.busy) return; this.busy = true; G.lock('song'); G.time.hold('song');
     try {
       const at = [BANDSTAND.x - 0.5, BANDSTAND.z + 5.9]; M.place(at[0] + 1.1, at[1], -Math.PI / 2, 'out'); P.place(at[0], at[1], Math.PI / 2, 'out'); G.audio.music('lullaby'); G.cam.taken = { x: at[0] + 0.5, y: 1.5, z: at[1] - 0.6, yaw: 0, pitch: 0.12, dist: 7.5 }; G.ui.cutscene(true);
-      fig?.say?.(rand.pick(['This one goes slowly. So should you.', 'For the bears, with feeling!', 'Hush now. The sky is listening.']), { dur: 2.6 }); fig?.play?.('dance', { dur: 9 }); P.play('happy', { dur: 4.2 }); M.play('happy', { dur: 4.2 }); await G.sched.wait(3); P.emote('note'); await G.sched.wait(1.6); M.say(rand.pick(SKY), { dur: 2.6 });
+      fig?.say?.(rand.pick(['[happy] This next tune goes nice and slowly, and so should you.', '[excited] This one is for the bears, played with lots of feeling!', '[love] Hush now, my friends. The sky is listening.']), { dur: 2.6 }); fig?.play?.('dance', { dur: 9 }); P.play('happy', { dur: 4.2 }); M.play('happy', { dur: 4.2 }); await G.sched.wait(3); P.emote('note'); await G.sched.wait(1.6); M.say(rand.pick(SKY), { dur: 2.6 });
       const c = G.cam.taken; await G.sched.tween(3, (k) => { c.pitch = 0.12 - 0.3 * k; c.y = 1.5 + 0.9 * k; }); P.play('hug', { dur: 2.4 }); M.play('hug', { dur: 2.4 }); M.emote('heart'); await G.sched.wait(2.2);
       if (first) { this.s.heard = G.time.day; this.s.times++; G.stat('moments'); G.people?.addFriend?.('fig', 10); }
     } finally { G.cam.release(); G.ui.cutscene(false); G.audio.music(null); G.unlock('song'); G.time.release('song'); this.busy = false; P.idle(); M.idle(); }
@@ -58,12 +58,12 @@ export default {
   // ------------------------------------------------------------ a festival of our own
   canHost() { const G = this.G, T = G.time; return (T.year >= 3 || G.state.flags.all) && T.min >= 600 && T.min < 1080 && !G.festivals.today() && this.s.hosted !== T.day && !G.locked; },
   async host() {
-    const G = this.G, F = G.festivals, two = F.list.filter((f) => f.season === G.time.season); if (G.state.buttons < COST) { G.partner.say(`Food for everyone costs ${COST} buttons. Soon!`, { dur: 3 }); return; }
-    const id = await G.ui.ask('A festival at home', `Shall we invite the whole village to our garden today? Food and bunting for everyone costs ${COST} buttons.`, [...two.map((f) => ({ id: f.id, text: f.name })), { id: null, text: 'Another day', kind: 'plain' }], { icon: 'star' }); const f = two.find((q) => q.id === id); if (!f) return;
+    const G = this.G, F = G.festivals, two = F.list.filter((f) => f.season === G.time.season); if (G.state.buttons < COST) { G.partner.say(`[think] Food for everyone would cost ${COST} buttons. We’ll manage it soon!`, { dur: 3 }); return; }
+    const id = await G.ui.ask('A festival at home', `Would you like to invite the whole village to your garden today? Food and bunting for everybody will cost ${COST} buttons.`, [...two.map((f) => ({ id: f.id, text: f.name })), { id: null, text: 'Another day', kind: 'plain' }], { icon: 'star' }); const f = two.find((q) => q.id === id); if (!f) return;
     return F._run(async () => {
       F.play = f.id; AT_HOME.on = true; let out; try { out = await f.def.main.play(G, F); } finally { AT_HOME.on = false; } if (!out || !G.pay(COST, 'party')) return;
       this.s.hosted = G.time.day; G.stat('hosted'); G.stat('festivals'); for (const p of Object.keys(PEOPLE)) G.people?.addFriend?.(p, p === f.host ? 25 : 12); F.gifts(out.gift, false);
-      await G.ui.card({ title: 'A festival at home', art: el('div', { html: icon('fest_' + f.id) }).innerHTML, text: `${out.line} Everyone stayed until the lamps went out, and ${PEOPLE[f.host]?.first || 'Fig'} washed up.`, button: 'Lovely!' });
+      await G.ui.card({ title: 'A festival at home', art: el('div', { html: icon('fest_' + f.id) }).innerHTML, text: `${out.line} Everyone stayed until the lamps went out, and afterwards ${PEOPLE[f.host]?.first || 'Fig'} did all the washing up.`, button: 'Lovely!' });
     });
   },
 };

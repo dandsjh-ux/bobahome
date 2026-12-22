@@ -118,7 +118,7 @@ export default {
   // ------------------------------------------------------------ how cosy it all is
   roomCosy(items) { const seen = {}; let n = 0, lit = 0, rug = 0; const tags = {}; for (const it of items) { const f = FURN[it.i], k = (seen[it.i] = (seen[it.i] || 0) + 1); n += (f.cosy || 0) * (k > 3 ? 0.2 : 1); if (f.light) lit++; if (f.layer === 'rug' && !f.path) rug = 1; if (f.s) tags[f.s] = (tags[f.s] || 0) + 1; } if (items.length > 2) n += Math.min(3, lit) * 2 + rug * 3 + (Math.max(0, ...Object.values(tags)) >= 5 ? 6 : 0); return n; },
   cosiness() { let n = 0; for (const [id, r] of Object.entries(this.s.rooms)) n += this.roomCosy(r.items) * (id === 'out' ? 0.6 : 1); return Math.round(n * 0.42); },
-  score() { const c = this.cosiness(), was = this.s.best; if (c > was) { this.s.best = c; const p = PAGES.filter((q) => q.need > was && q.need <= c); if (p.length) { this.G.ui.toast(`New in the catalogue: ${p.map((q) => q.name).join(' and ')}`, 'gift'); this.G.audio.sfx('sparkle'); this.G.ui.tabDot?.('decor', true); } } return c; },
+  score() { const c = this.cosiness(), was = this.s.best; if (c > was) { this.s.best = c; const p = PAGES.filter((q) => q.need > was && q.need <= c); if (p.length) { this.G.ui.toast(`There’s something new in the catalogue: ${p.map((q) => q.name).join(' and ')}`, 'gift'); this.G.audio.sfx('sparkle'); this.G.ui.tabDot?.('decor', true); } } return c; },
   placeMode(on) { return on ? this.decor.start() : this.decor.stop(); },
   // ------------------------------------------------------------ pictures of furniture for windows and shops
   pic(id, c = 0) { const url = this.picUrl(id, c); return url ? `<img alt="" src="${url}">` : ''; },

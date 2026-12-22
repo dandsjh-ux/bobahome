@@ -19,7 +19,7 @@ function stock(s) {
 }
 function offer(G) {
   stock(G.state); if (G.portrait) return;
-  G.outfits = OUTFITS; G.portrait = (who, size = 160) => portraitOf(G, who, size); G.outfitPicture = (id, colour = 0, size = 120) => { const o = OUTFITS.find((q) => q.id === id); return o ? portraitOf(G, 'ba', size, { look: G.state?.bears?.ba?.look, outfit: { [o.slot]: { id, colour } }, full: true }) : ''; }; G.openMirror = (o) => { stock(G.state); return openMirror(G, o); }; G.sched?.after(0, () => { for (const id of ['bo', 'ba']) { const a = G.bears?.[id], l = { ...DEFAULT_LOOK[id], ...G.state.bears[id].look }; if (a) { a.voice = l.voicePitch; a.voiceSpeed = l.voiceSpeed; } } });
+  G.outfits = OUTFITS; G.portrait = (who, size = 160, given, face) => portraitOf(G, who, size, given, face); G.outfitPicture = (id, colour = 0, size = 120) => { const o = OUTFITS.find((q) => q.id === id); return o ? portraitOf(G, 'ba', size, { look: G.state?.bears?.ba?.look, outfit: { [o.slot]: { id, colour } }, full: true }) : ''; }; G.openMirror = (o) => { stock(G.state); return openMirror(G, o); }; G.sched?.after(0, () => { for (const id of ['bo', 'ba']) { const a = G.bears?.[id], l = { ...DEFAULT_LOOK[id], ...G.state.bears[id].look }; if (a) { a.voice = l.voicePitch; a.voiceSpeed = l.voiceSpeed; } } });
 }
 /** Picture of any creature as a data URL: portrait(G, kind, look, outfit, size). */
 export const portrait = (G, kind, look, outfit, size = 160) => portraitOf(G, kind, size, { look, outfit });

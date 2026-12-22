@@ -60,13 +60,13 @@ export default {
   wantOut(b) { const c = this.s.call[b.homeId]; if (b.rec.kind === 'duck' && this.G.time.weather === 'rain' && !(c?.day === this.G.time.day && !c.out)) { const m = this.G.time.min; return m > 395 && m < 1110; } return this.isOut(b.homeId); },
   ring(id) {
     const G = this.G, H = HOMES[id], out = this.isOut(id), m = G.time.min; this.yards.swing(id); G.audio.sfx('bell'); G.player.play('wave', { dur: 0.9 });
-    if (!out && (m < 395 || m > 1080) && this.bedtime()) { G.player.say(`They are tucked up in ${H.the}.`); return; }
-    this.s.call[id] = { day: G.time.day, out: !out, min: m }; const who = this.at(id); if (!out && !DRY(G.time.weather)) G.player.say('A little rain never hurt a hoof.'); else G.player.say(out ? `Home time, everyone!` : 'Out you come, lovelies!'); if (who.length) G.sched.after(0.7, () => { const b = this.herd.get(who[0].id); if (b?.actor) this.call(b, 1); }); G.save();
+    if (!out && (m < 395 || m > 1080) && this.bedtime()) { G.player.say(`[love] They’re all tucked up cosy in ${H.the}.`); return; }
+    this.s.call[id] = { day: G.time.day, out: !out, min: m }; const who = this.at(id); if (!out && !DRY(G.time.weather)) G.player.say('[happy] A little drop of rain never hurt a hoof.'); else G.player.say(out ? `[happy] Home time, everyone! Off to bed you go.` : '[excited] Out you come, my lovelies!'); if (who.length) G.sched.after(0.7, () => { const b = this.herd.get(who[0].id); if (b?.actor) this.call(b, 1); }); G.save();
   },
   bedtime() { const G = this.G, m = G.time.min; return m < 395 || m > [18.75, 19.75, 18, 16.75][G.time.season] * 60; },
   async fill(id) {
-    const G = this.G, have = G.count('feed'), n = Math.min(have, this.room(id)); if (!n) { G.audio.sfx('nope'); G.player.say('No feed left. Alder sells it.'); G.ui.tip('feed', 'Animals graze for free on dry days. Rainy days need the trough.'); return; }
-    G.player.play('water', { dur: 1.3 }); G.audio.sfx('pour', { rate: 0.8 }); await G.sched.wait(0.7); G.take('feed', n); this.s.trough[id] = (this.s.trough[id] || 0) + n; this.yards.levels(); const t = HOMES[id].trough; this.puffs.burst(t.x, 0.5, t.z, { n: 8, col: '#f0cf7a', up: 1 }); const d = Math.floor(this.daysLeft(id)); G.ui.toast(d >= 1 ? `Enough for ${plural(d, 'day')}` : 'Every little helps', 'feed'); G.save();
+    const G = this.G, have = G.count('feed'), n = Math.min(have, this.room(id)); if (!n) { G.audio.sfx('nope'); G.player.say('[sad] There’s no feed left, but Alder has plenty to sell.'); G.ui.tip('feed', 'On dry days the animals munch the grass for free. On rainy days they eat from the trough.'); return; }
+    G.player.play('water', { dur: 1.3 }); G.audio.sfx('pour', { rate: 0.8 }); await G.sched.wait(0.7); G.take('feed', n); this.s.trough[id] = (this.s.trough[id] || 0) + n; this.yards.levels(); const t = HOMES[id].trough; this.puffs.burst(t.x, 0.5, t.z, { n: 8, col: '#f0cf7a', up: 1 }); const d = Math.floor(this.daysLeft(id)); G.ui.toast(d >= 1 ? `Enough for ${plural(d, 'day')}` : 'Every little bit helps', 'feed'); G.save();
   },
   // ------------------------------------------------------------ buying
   /** Bring a new animal home. Money is dealt with by the shop. */
@@ -97,8 +97,8 @@ export default {
       }
     }
     const fl = G.farm?.flowers?.()?.total || 0; for (const h of this.s.hives) { if (h.ready >= HIVE.max) continue; h.since += 1; if (h.since >= HIVE.every - (fl >= 10 && G.time.season !== 3 ? 1 : 0)) { h.since = 0; h.ready++; got.honey = (got.honey || 0) + 1; } }
-    if (Object.keys(got).length) news.push({ icon: Object.keys(got)[0], text: `From the animals: ${listText(Object.entries(got).map(([k, n]) => `${n} ${item(k).name.toLowerCase()}${n > 1 && !['wool', 'milk', 'goatmilk', 'honey', 'fluff'].includes(k) ? 's' : ''}`))}.` });
-    if (sad.length) news.push({ icon: 'feed', text: `${listText(sad)} ${sad.length > 1 ? 'are' : 'is'} sulking. Feed and a brush will put it right.` });
+    if (Object.keys(got).length) news.push({ icon: Object.keys(got)[0], text: `Your animals have given you ${listText(Object.entries(got).map(([k, n]) => `${n} ${item(k).name.toLowerCase()}${n > 1 && !['wool', 'milk', 'goatmilk', 'honey', 'fluff'].includes(k) ? 's' : ''}`))}.` });
+    if (sad.length) news.push({ icon: 'feed', text: `${listText(sad)} ${sad.length > 1 ? 'are' : 'is'} feeling a bit sulky. Some food and a nice brush will cheer things up.` });
   },
   morning(G, news) { this.s.call = {}; this.s.cartAt = 'home'; this.yards.levels(); this.pets.morning(news); this.ride.morning(); for (const b of this.herd.values()) b.woolly(); },
   _resettle() { for (const b of this.herd.values()) b.settle(); this.yards.levels(); },

@@ -21,17 +21,17 @@ export const COLS = {
 
 /** Catalogue pages. `need` = the best cosiness your home has ever reached. */
 export const PAGES = [
-  { id: 'cottage', name: 'Cottage', need: 0, note: 'Honey wood, buttons and patchwork' },
-  { id: 'kitchen', name: 'Kitchen', need: 0, note: 'For pans, pies and pots of jam' },
-  { id: 'garden', name: 'Garden', need: 0, note: 'Paths, lanterns and places to nap' },
-  { id: 'workshop', name: 'Workshop', need: 40, note: 'Benches, books and useful things' },
-  { id: 'berry', name: 'Berry', need: 60, note: 'Sweet as the top of a trifle' },
-  { id: 'mossy', name: 'Mossy', need: 90, note: 'Logs, toadstools and soft green' },
-  { id: 'sea', name: 'Sea', need: 125, note: 'Driftwood, stripes and shells' },
-  { id: 'play', name: 'Kids’ play', need: 165, note: 'Toys, tents and tunes' },
-  { id: 'moon', name: 'Moonlight', need: 210, note: 'Stars, clouds and midnight blue' },
-  { id: 'festive', name: 'Festive', need: 260, note: 'Every festival, all year round' },
-  { id: 'rare', name: 'Treasures', need: 0, note: 'Ribbon pieces, prizes and portraits' },
+  { id: 'cottage', name: 'Cottage', need: 0, note: 'Warm honey wood, pretty buttons and soft patchwork' },
+  { id: 'kitchen', name: 'Kitchen', need: 0, note: 'Everything for pans, pies and pots of jam' },
+  { id: 'garden', name: 'Garden', need: 0, note: 'Winding paths, glowing lanterns and places to nap' },
+  { id: 'workshop', name: 'Workshop', need: 40, note: 'Sturdy benches, good books and useful bits' },
+  { id: 'berry', name: 'Berry', need: 60, note: 'As sweet as the cherry on a trifle' },
+  { id: 'mossy', name: 'Mossy', need: 90, note: 'Logs, toadstools and soft mossy green' },
+  { id: 'sea', name: 'Sea', need: 125, note: 'Driftwood, cheery stripes and seaside shells' },
+  { id: 'play', name: 'Kids’ play', need: 165, note: 'Toys, tents and happy little tunes' },
+  { id: 'moon', name: 'Moonlight', need: 210, note: 'Twinkly stars, clouds and midnight blue' },
+  { id: 'festive', name: 'Festive', need: 260, note: 'Festival cheer, all the year round' },
+  { id: 'rare', name: 'Treasures', need: 0, note: 'Ribbon prizes, treasures and portraits of friends' },
 ];
 
 export const FURN = {};
@@ -98,7 +98,7 @@ F('knitting', 'Knitting basket', 'cottage', 'top', 40, [0.45, 0.45, 0.4], { cosy
 F('bigplant', 'Big leafy plant', 'cottage', 'floor', 85, [0.75, 0.75, 1.5], { cosy: 5, out: true, tags: 'plant' });
 F('hangplant', 'Hanging ivy', 'cottage', 'wall', 40, [0.5, 0.35, 0.6], { y: 1.5, cosy: 3, tags: 'plant' });
 F('wallshelf', 'Little wall shelf', 'cottage', 'wall', 45, [0.9, 0.3, 0.3], { y: 1.2, surf: top([0.06, 0.82, 0.24, 0, 0.15]), cosy: 2, tags: 'storage' });
-F('home_book', 'The Home Book', 'cottage', 'top', 0, [0.5, 0.4, 0.12], { use: 'homebook', got: 'It has always been here.', cosy: 4, tags: 'books' });
+F('home_book', 'The Home Book', 'cottage', 'top', 0, [0.5, 0.4, 0.12], { use: 'homebook', got: 'This book has always been here, waiting for you.', cosy: 4, tags: 'books' });
 // ------------------------------------------------------------ kitchen
 F('stove', 'Little stove', 'kitchen', 'floor', 180, [0.85, 0.7, 1], { use: 'stove', light: { y: 0.35, r: 1.8, k: 0.5 }, cosy: 5, tags: 'kitchen fire' });
 F('counter', 'Kitchen counter', 'kitchen', 'floor', 85, [1.25, 0.6, 0.65], { surf: top([0.65, 1.14, 0.48, 0, 0]), cosy: 3, tags: 'kitchen' });
@@ -305,20 +305,20 @@ export const KITS = {
 };
 /** The six kinds a side room, upper room or attic can be. */
 export const KINDS = [
-  { id: 'library', name: 'Library', icon: 'bookshelf', note: 'Books to the ceiling. One a week holds a recipe or a story.', style: { wall: 'leaves', floor: 'herring', curtain: 'mossc' }, items: [['bookcase', 'n', 0.2], ['bookcase', 'n', 0.55], ['ladderlib', 'n', 0.88], ['desk', 'e', 0.6, { c: 2 }], ['readlamp', 'on', 0], ['cot_arm', 'w', 0.8, { c: 3 }], ['cot_rug', 'c', 0, { c: 3 }], ['globe', 's', 0.9, { c: 2 }], ['bookpile', 's', 0.75]] },
-  { id: 'craft', name: 'Craft studio', icon: 'craft', note: 'Make furniture and gifts from wood, wool and flowers.', style: { wall: 'pine', floor: 'cork', curtain: 'mustard' }, items: [['craftbench', 'n', 0.45], ['toolwall', 'n', 0.45, { y: 1.35 }], ['sewing', 'e', 0.7], ['spinwheel', 'w', 0.85], ['easel', 's', 0.85], ['paints', 'e', 0.35], ['rope_rug', 'c', 0], ['cot_flamp', 'n', 0.92, { c: 3 }], ['crates', 's', 0.55]] },
-  { id: 'music', name: 'Music room', icon: 'instrument', note: 'Tap out a tune. Your partner joins in for duets.', style: { wall: 'waves', floor: 'honey', curtain: 'skyc' }, items: [['piano', 'n', 0.45], ['cot_plant', 'on', 0], ['pouffe', 'n', 0.45, { off: 0.95 }], ['fiddle', 'e', 0.8], ['xylophone', 'w', 0.85], ['drum', 's', 0.85, { c: 0 }], ['musicstand', 'e', 0.55], ['cot_rug', 'c', 0, { c: 2 }], ['cot_flamp', 'n', 0.9, { c: 2 }]] },
-  { id: 'guest', name: 'Guest room', icon: 'bed', note: 'A soft bed ready for a neighbour.', style: { wall: 'hearts', floor: 'oak', curtain: 'berryc' }, items: [['cot_bed1', 'n', 0.5, { c: 1 }], ['cot_side', 'n', 0.72, { c: 1 }], ['cot_tlamp', 'on', 0, { c: 1 }], ['cot_dresser', 'e', 0.7, { c: 1 }], ['vase_jug', 'on', 0, { c: 2 }], ['cot_arm', 'w', 0.85, { c: 1 }], ['cot_rug', 'c', 0, { c: 1, dz: 0.4 }], ['cot_pic', 'n', 0.2, { c: 1 }]] },
-  { id: 'play', name: 'Playroom', icon: 'arcade', note: 'An arcade cabinet and all the toys.', style: { wall: 'clouds', floor: 'puzzle', curtain: 'mustard' }, items: [['arcade', 'n', 0.4], ['tent', 'e', 0.75], ['toybox', 'w', 0.85], ['rockpony', 's', 0.55, { a: 0.8 }], ['blocks', 'c', 0, { dx: -0.6, dz: 0.3 }], ['train', 'c', 0, { dx: 0.3, dz: 0.6 }], ['clothbunny', 'n', 0.6], ['kite', 'n', 0.75], ['cot_flamp', 'n', 0.92, { c: 3 }]] },
-  { id: 'open', name: 'Open room', icon: 'house', note: 'Nothing fixed. Fill it however you like.', style: null, items: [] },
+  { id: 'library', name: 'Library', icon: 'bookshelf', note: 'Books right up to the ceiling. Once a week, one of them holds a recipe or a story.', style: { wall: 'leaves', floor: 'herring', curtain: 'mossc' }, items: [['bookcase', 'n', 0.2], ['bookcase', 'n', 0.55], ['ladderlib', 'n', 0.88], ['desk', 'e', 0.6, { c: 2 }], ['readlamp', 'on', 0], ['cot_arm', 'w', 0.8, { c: 3 }], ['cot_rug', 'c', 0, { c: 3 }], ['globe', 's', 0.9, { c: 2 }], ['bookpile', 's', 0.75]] },
+  { id: 'craft', name: 'Craft studio', icon: 'craft', note: 'A cosy place to make furniture and presents out of wood, wool and flowers.', style: { wall: 'pine', floor: 'cork', curtain: 'mustard' }, items: [['craftbench', 'n', 0.45], ['toolwall', 'n', 0.45, { y: 1.35 }], ['sewing', 'e', 0.7], ['spinwheel', 'w', 0.85], ['easel', 's', 0.85], ['paints', 'e', 0.35], ['rope_rug', 'c', 0], ['cot_flamp', 'n', 0.92, { c: 3 }], ['crates', 's', 0.55]] },
+  { id: 'music', name: 'Music room', icon: 'instrument', note: 'Tap out a little tune, and your partner will join in for a duet.', style: { wall: 'waves', floor: 'honey', curtain: 'skyc' }, items: [['piano', 'n', 0.45], ['cot_plant', 'on', 0], ['pouffe', 'n', 0.45, { off: 0.95 }], ['fiddle', 'e', 0.8], ['xylophone', 'w', 0.85], ['drum', 's', 0.85, { c: 0 }], ['musicstand', 'e', 0.55], ['cot_rug', 'c', 0, { c: 2 }], ['cot_flamp', 'n', 0.9, { c: 2 }]] },
+  { id: 'guest', name: 'Guest room', icon: 'bed', note: 'A soft, snug bed, all ready for a neighbour to stay the night.', style: { wall: 'hearts', floor: 'oak', curtain: 'berryc' }, items: [['cot_bed1', 'n', 0.5, { c: 1 }], ['cot_side', 'n', 0.72, { c: 1 }], ['cot_tlamp', 'on', 0, { c: 1 }], ['cot_dresser', 'e', 0.7, { c: 1 }], ['vase_jug', 'on', 0, { c: 2 }], ['cot_arm', 'w', 0.85, { c: 1 }], ['cot_rug', 'c', 0, { c: 1, dz: 0.4 }], ['cot_pic', 'n', 0.2, { c: 1 }]] },
+  { id: 'play', name: 'Playroom', icon: 'arcade', note: 'A room for playing, with an arcade cabinet and every toy you can think of.', style: { wall: 'clouds', floor: 'puzzle', curtain: 'mustard' }, items: [['arcade', 'n', 0.4], ['tent', 'e', 0.75], ['toybox', 'w', 0.85], ['rockpony', 's', 0.55, { a: 0.8 }], ['blocks', 'c', 0, { dx: -0.6, dz: 0.3 }], ['train', 'c', 0, { dx: 0.3, dz: 0.6 }], ['clothbunny', 'n', 0.6], ['kite', 'n', 0.75], ['cot_flamp', 'n', 0.92, { c: 3 }]] },
+  { id: 'open', name: 'Open room', icon: 'house', note: 'An empty room with nothing fixed, so you can fill it just as you please.', style: null, items: [] },
 ];
 /** The three pieces every kind-less room keeps are in KITS; this lists rooms that can choose. */
 export const CHOOSE = ['side', 'west', 'east', 'attic'];
 
 // ------------------------------------------------------------ things to make
 defineItems([
-  ['flowercrown', 'Flower crown', 'gift', 55, 0, 'gift flower', 'Made by paw at the craft bench.'], ['fluffbear', 'Fluff bear', 'gift', 95, 0, 'gift soft', 'A tiny bear stuffed with soft fluff.'], ['woodbird', 'Wooden bird', 'gift', 40, 0, 'gift wood', 'It whistles if you blow gently.'],
-  ['lavenderbag', 'Lavender bag', 'gift', 45, 0, 'gift soft herb', 'For sweet dreams.'], ['friendband', 'Friendship band', 'gift', 35, 0, 'gift soft', 'Plaited in two colours.'], ['shellbox', 'Shell box', 'gift', 90, 0, 'gift shell shiny', 'A box for tiny treasures.'], ['mittens', 'Woolly mittens', 'gift', 190, 0, 'gift soft', 'Joined by a string so nobody loses one.'], ['notebook', 'Pressed flower notebook', 'gift', 60, 0, 'gift flower', 'Every page smells of the garden.'],
+  ['flowercrown', 'Flower crown', 'gift', 55, 0, 'gift flower', 'A pretty crown, made by paw at the craft bench.'], ['fluffbear', 'Fluff bear', 'gift', 95, 0, 'gift soft', 'A tiny, cuddly bear, stuffed full of the softest fluff.'], ['woodbird', 'Wooden bird', 'gift', 40, 0, 'gift wood', 'A little wooden bird that whistles if you blow very gently.'],
+  ['lavenderbag', 'Lavender bag', 'gift', 45, 0, 'gift soft herb', 'Pop it under your pillow and have sweet dreams.'], ['friendband', 'Friendship band', 'gift', 35, 0, 'gift soft', 'A bracelet plaited in two colours, just for a friend.'], ['shellbox', 'Shell box', 'gift', 90, 0, 'gift shell shiny', 'A shiny box of shells, just right for tiny treasures.'], ['mittens', 'Woolly mittens', 'gift', 190, 0, 'gift soft', 'Snug mittens joined by a string, so that nobody ever loses one.'], ['notebook', 'Pressed flower notebook', 'gift', 60, 0, 'gift flower', 'A notebook of pressed flowers, where every page smells of the garden.'],
 ]);
 /** {furn|item, n, mats: {id: n}, flower: any flowers needed, note} */
 export const CRAFTS = [

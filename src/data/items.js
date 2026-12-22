@@ -27,7 +27,7 @@ export const byCat = (cat) => Object.values(ITEMS).filter((i) => i.cat === cat);
 export const CROPS = {};
 const C = (id, name, season, days, again, seed, sell, tags, extra = {}) => {
   CROPS[id] = { id, name, season, days, again, seed, sell, ...extra };
-  defineItems([[id, name, 'crop', sell, 0, tags, extra.desc || ''], [id + '_seed', name + ' seeds', 'seed', Math.floor(seed / 3), seed, 'seed', `Plant in ${['spring', 'summer', 'autumn', 'winter', 'the glasshouse'][season]}. Ready in ${days} days${again ? `, then every ${again} days` : ''}.`]]);
+  defineItems([[id, name, 'crop', sell, 0, tags, extra.desc || ''], [id + '_seed', name + ' seeds', 'seed', Math.floor(seed / 3), seed, 'seed', `Plant these in ${['spring', 'summer', 'autumn', 'winter', 'the glasshouse'][season]} and they will be ready in ${days} days${again ? `, then again every ${again} days` : ''}.`]]);
 };
 C('springonion', 'Spring onion', 0, 3, 0, 8, 18, 'veg leafy herb green'); C('radish', 'Radish', 0, 4, 0, 10, 26, 'veg root red');
 C('peas', 'Peas', 0, 5, 2, 30, 16, 'veg green'); C('potato', 'Potato', 0, 6, 0, 20, 48, 'veg root starch');
@@ -44,25 +44,25 @@ C('pineapple', 'Pineapple', 4, 9, 0, 70, 160, 'fruit sweet yellow tropical', { g
 C('vanilla', 'Vanilla pod', 4, 10, 4, 90, 70, 'spice sweet tropical', { glass: true });
 // ---------- trees: saplings take 14 days, then fruit every 3 days (in `season`; glass trees all year)
 export const TREES = {};
-const T = (id, name, season, sapling, sell, tags, glass) => { TREES[id] = { id, name, season, sapling, sell, glass: !!glass }; defineItems([[id, name, 'crop', sell, 0, tags], [id + '_sapling', name + (glass ? ' tree in a pot' : ' sapling'), 'seed', Math.floor(sapling / 3), sapling, 'sapling', glass ? 'A potted tree for the glasshouse. Fruits every 3 days once grown.' : 'Grows in 14 days, then fruits every 3 days in season.']]); };
+const T = (id, name, season, sapling, sell, tags, glass) => { TREES[id] = { id, name, season, sapling, sell, glass: !!glass }; defineItems([[id, name, 'crop', sell, 0, tags], [id + '_sapling', name + (glass ? ' tree in a pot' : ' sapling'), 'seed', Math.floor(sapling / 3), sapling, 'sapling', glass ? 'A little tree in a pot for the glasshouse. Once it is grown, it gives fruit every 3 days.' : 'It grows up in 14 days, and then gives fruit every 3 days when in season.']]); };
 T('cherry', 'Cherry', 0, 220, 38, 'fruit sweet red'); T('plum', 'Plum', 1, 220, 40, 'fruit sweet purple'); T('apple', 'Apple', 2, 200, 36, 'fruit sweet red'); T('pear', 'Pear', 2, 200, 38, 'fruit sweet green');
 T('mango', 'Mango', 4, 400, 75, 'fruit sweet tropical orange', true); T('coconut', 'Coconut', 4, 400, 70, 'fruit nut tropical white', true); T('cocoa', 'Cocoa', 4, 450, 80, 'spice cocoa tropical', true);
 // ---------- flowers. Colours are separate item ids: tulip_red … ; herbs regrow every 2 days
 export const FLOWERS = [['tulip', 'Tulip'], ['daisy', 'Daisy'], ['poppy', 'Poppy'], ['pansy', 'Pansy'], ['rose', 'Rose'], ['cosmos', 'Cosmos'], ['aster', 'Aster'], ['snowdrop', 'Snowdrop']];
 export const FLOWER_COLOURS = [['white', 'White', '#fff8f0'], ['red', 'Red', '#e2504f'], ['yellow', 'Yellow', '#ffd24a'], ['pink', 'Pink', '#f79ac0'], ['blue', 'Blue', '#6f9be8'], ['purple', 'Purple', '#9a6fd0']];
-for (const [f, n] of FLOWERS) { defineItems(FLOWER_COLOURS.map(([c, cn], i) => [`${f}_${c}`, `${cn} ${n.toLowerCase()}`, 'flower', 12 + i * 4, 0, 'flower ' + c, 'Pretty in a vase or a gift.'])); }
-defineItems(FLOWERS.flatMap(([f, n]) => FLOWER_COLOURS.slice(0, 3).map(([c, cn]) => [`${f}_${c}_seed`, `${cn} ${n.toLowerCase()} seeds`, 'seed', 4, 15, 'flowerseed seed', 'Plant in the garden. Two colours side by side may make a new one.'])));
+for (const [f, n] of FLOWERS) { defineItems(FLOWER_COLOURS.map(([c, cn], i) => [`${f}_${c}`, `${cn} ${n.toLowerCase()}`, 'flower', 12 + i * 4, 0, 'flower ' + c, 'So pretty in a vase, or wrapped up as a present.'])); }
+defineItems(FLOWERS.flatMap(([f, n]) => FLOWER_COLOURS.slice(0, 3).map(([c, cn]) => [`${f}_${c}_seed`, `${cn} ${n.toLowerCase()} seeds`, 'seed', 4, 15, 'flowerseed seed', 'Plant these in your garden. Two colours side by side may make a brand new one.'])));
 export const HERBS = ['mint', 'basil', 'thyme', 'rosemary', 'lavender'];
 defineItems([['mint', 'Mint', 'herb', 10, 0, 'herb leafy green fresh'], ['basil', 'Basil', 'herb', 10, 0, 'herb leafy green'], ['thyme', 'Thyme', 'herb', 10, 0, 'herb'], ['rosemary', 'Rosemary', 'herb', 11, 0, 'herb'], ['lavender', 'Lavender', 'herb', 14, 0, 'herb flower purple']]);
-defineItems(HERBS.map((h) => [h + '_plant', ITEMS[h].name + ' plant', 'seed', 12, 40, 'herbseed seed', 'Regrows every 2 days once planted.']));
+defineItems(HERBS.map((h) => [h + '_plant', ITEMS[h].name + ' plant', 'seed', 12, 40, 'herbseed seed', 'Once it is planted, it grows back every 2 days.']));
 // ---------- materials and useful things
 defineItems([
   ['wood', 'Wood', 'material', 3, 12, 'material'], ['stone', 'Stone', 'material', 3, 12, 'material'], ['fibre', 'Fibre', 'material', 2, 0, 'material'], ['hardwood', 'Hardwood', 'material', 14, 0, 'material'],
   ['ore', 'Copper ore', 'material', 15, 0, 'material'], ['crystal', 'Crystal', 'material', 60, 0, 'material shiny'], ['glasspane', 'Glass', 'material', 10, 30, 'material'], ['oldbrick', 'Old brick', 'material', 12, 0, 'material'],
-  ['wool', 'Wool', 'animal', 130, 0, 'soft material'], ['fluff', 'Soft fluff', 'animal', 30, 0, 'soft material'], ['compost', 'Compost', 'farm', 2, 10, 'compost', 'Feeds the soil. Better chance of Lovely and Prize crops.'],
-  ['wildseeds', 'Wild seeds', 'seed', 3, 0, 'seed', 'Grows into a surprise from this season.'], ['feed', 'Animal feed', 'farm', 1, 3, 'feed', 'Hens eat 3 a day. Cows eat 8.'],
-  ['sprinkler1', 'Copper sprinkler', 'farm', 60, 180, 'sprinkler', 'Waters the 8 tiles around it every morning.'], ['sprinkler2', 'Silver sprinkler', 'farm', 200, 600, 'sprinkler', 'Waters the 24 tiles around it every morning.'],
-  ['blanket', 'Knitted blanket', 'gift', 40, 90, 'soft gift', 'For tucking round a sleepy bear.'], ['wedge', 'Oak wedge', 'gift', 25, 55, 'gift wood', 'A very well-measured wedge.'], ['brasskey', 'Brass key', 'key', 0, 0, 'key', 'It fits the gate to the backyard.'],
+  ['wool', 'Wool', 'animal', 130, 0, 'soft material'], ['fluff', 'Soft fluff', 'animal', 30, 0, 'soft material'], ['compost', 'Compost', 'farm', 2, 10, 'compost', 'It feeds the soil, so you have a better chance of Lovely and Prize crops.'],
+  ['wildseeds', 'Wild seeds', 'seed', 3, 0, 'seed', 'Plant them and see! They grow into a surprise from this season.'], ['feed', 'Animal feed', 'farm', 1, 3, 'feed', 'Food for your animals. A hen eats 3 a day, and a cow eats 8.'],
+  ['sprinkler1', 'Copper sprinkler', 'farm', 60, 180, 'sprinkler', 'It waters the 8 tiles all around it, every single morning.'], ['sprinkler2', 'Silver sprinkler', 'farm', 200, 600, 'sprinkler', 'It waters the 24 tiles around it, every single morning.'],
+  ['blanket', 'Knitted blanket', 'gift', 40, 90, 'soft gift', 'A soft warm blanket, for tucking round a sleepy bear.'], ['wedge', 'Oak wedge', 'gift', 25, 55, 'gift wood', 'A small oak wedge, measured most carefully indeed.'], ['brasskey', 'Brass key', 'key', 0, 0, 'key', 'A little brass key. It fits the old gate to the backyard.'],
 ]);
 // ---------- kitchen cupboard, always sold in the village
 defineItems([

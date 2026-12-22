@@ -1,6 +1,6 @@
 // The shop counter: window with awning, sign and keeper, shelves to tap, an amount chooser, buying and selling.
 // Shared by every shop, the Post Office and the postbox at home.
-import { el, addCSS, clamp, hashStr } from '../../core/util.js';
+import { el, addCSS, clamp, hashStr, moodOf } from '../../core/util.js';
 import { icon } from '../../ui/ui.js';
 import { item, itemName, sellPrice, baseId, qualityOf } from '../../data/items.js';
 import { PEOPLE } from '../../data/people.js';
@@ -68,7 +68,8 @@ export function shopWindow(G, id, { tabs, tab, greet, onClose, title, who }) {
     const head = f.querySelector('header'), h2 = head.querySelector('h2'), x = head.querySelector('.x'), sign = el('div.sh-sign', {}, svg(art.emblem(D.emblem))); sign.append(h2);
     const txt = el('span.sh-txt'), bub = el('div.sh-say', {}, el('span.sh-who', { text: P.first }), txt), purse = el('div.sh-purse');
     head.replaceChildren(sign, el('div.sh-face', { html: icon(S.keeper) }), bub, purse, x); f.prepend(el('div.sh-awning', {}, Array.from({ length: 24 }, () => el('i'))));
-    w.say = (t, babble = true) => { if (!t) return; txt.textContent = t; bub.classList.remove('hop'); void bub.offsetWidth; bub.classList.add('hop'); if (babble) G.audio.babble(P.voice, t.length, G.people?.actor?.(S.keeper)); };
+    w.say = (t, babble = true) => { if (!t) return; let mood; [mood, t] = moodOf(t); txt.textContent = t;
+      const url = G.portrait?.(S.keeper, 96, undefined, mood || 'happy'); if (url) f.querySelector('.sh-face').innerHTML = `<img alt="" src="${url}" style="width:100%;height:100%;border-radius:50%;background:#dff0d8">`; bub.classList.remove('hop'); void bub.offsetWidth; bub.classList.add('hop'); if (babble) G.audio.babble(P.voice, t.length, G.people?.actor?.(S.keeper)); };
     w.purse = () => purse.replaceChildren(coin(G.state.buttons), G.state.ribbons ? rib(G.state.ribbons) : ''); w.purse();
     w.sel = {}; w.amount = {}; w.quip = (kind) => { const l = D[kind]; if (l?.length) { w._q = (w._q ?? n) + 1; w.say(l[w._q % l.length], Math.random() < 0.8); } };
   }
@@ -79,7 +80,7 @@ export function shopWindow(G, id, { tabs, tab, greet, onClose, title, who }) {
 /** A friendly sign for a locked door. */
 export function closedSign(G, id) {
   useCSS(); const D = SHOPDATA[id], S = shop(id), P = PEOPLE[S.keeper], late = G.time.min >= CLOSE; G.audio.sfx('knock');
-  const w = G.ui.window({ title: S.name, width: 560, cls: 'shopsign', body: el('div.sh-closed', {}, el('div.sh-board', {}, el('b', { text: 'Closed' }), el('p', { text: D.closed }), el('div.sh-hours', {}, el('span', { text: 'Open' }), el('strong', { text: '08:00 to 20:00' }))), el('div.sh-face', { html: icon(S.keeper) }), el('p.sh-small', { text: late ? `Back at eight in the morning. ${id === 'post' ? 'Your own postbox never closes.' : 'You can still order from your postbox at home.'}` : `${P.first} opens the door at eight. It is ${G.time.text()} now.` })), foot: [el('button.btn', { text: late ? 'Good night, shop' : 'We will come back', onclick: () => w.close() })] });
+  const w = G.ui.window({ title: S.name, width: 560, cls: 'shopsign', body: el('div.sh-closed', {}, el('div.sh-board', {}, el('b', { text: 'Closed' }), el('p', { text: D.closed }), el('div.sh-hours', {}, el('span', { text: 'Open' }), el('strong', { text: '08:00 to 20:00' }))), el('div.sh-face', { html: icon(S.keeper) }), el('p.sh-small', { text: late ? `Back at eight in the morning. ${id === 'post' ? 'Your very own postbox never closes, though.' : 'Don’t worry, you can still order things from your postbox at home.'}` : `${P.first} opens the door at eight o’clock, and it’s ${G.time.text()} just now.` })), foot: [el('button.btn', { text: late ? 'Good night, shop' : 'We will come back', onclick: () => w.close() })] });
   w.el.style.setProperty('--acc', D.acc); w.el.style.setProperty('--acc2', D.acc2); return w;
 }
 
@@ -103,8 +104,8 @@ export function shelves(G, body, win, tabId, { groups, detail, tileOf, empty, be
   const draw = () => {
     const sel = all.find((g) => key(g) === win.sel[tabId]) || all.find((g) => !g.locked) || all[0]; win.sel[tabId] = sel && key(sel);
     shelf.replaceChildren(...[before].flat().filter(Boolean), ...groups.filter((g) => g.goods.length || g.note).flatMap((g) => [g.name ? el('h3.sh-h', {}, g.name, g.note ? el('small', { text: g.note }) : null) : null, el('div.grid', { style: { '--tile': (g.tile || tile) + 'px' } }, g.goods.map((q) => { const t = tileOf(q, q === sel); t.onclick = () => { G.audio.sfx('tap'); win.sel[tabId] = key(q); win.amount[tabId] = 1; draw(); }; return t; }))].filter(Boolean)));
-    if (!all.length) shelf.append(el('div.empty', { text: empty || 'The shelf is empty today.' }));
-    pane.replaceChildren(); if (sel) detail(sel, pane, draw); else pane.append(el('div.sh-big', { html: art.basket() }), el('p.sh-desc', { text: empty || 'Nothing here just now.' }));
+    if (!all.length) shelf.append(el('div.empty', { text: empty || 'The shelf is all empty today.' }));
+    pane.replaceChildren(); if (sel) detail(sel, pane, draw); else pane.append(el('div.sh-big', { html: art.basket() }), el('p.sh-desc', { text: empty || 'There’s nothing here just now.' }));
     shelf.scrollTop = y0;
   };
   shelf.addEventListener('scroll', () => { y0 = shelf.scrollTop; (win.scroll ??= {})[tabId] = y0; }); body.append(shelf, pane); draw(); return draw;
@@ -133,11 +134,11 @@ export function buyTab(G, body, win, tabId, { groups, who, order, onBuy, empty, 
       if (g.extra) { const x = typeof g.extra === 'function' ? g.extra(draw) : g.extra; if (x) pane.append(x); }
       pane.append(el('div.sh-info', {}, el('span.sh-have.sh-chip', { text: g.kind === 'cloth' ? (got ? 'In your wardrobe' : 'New to you') : g.once && got ? 'You have this' : `You have ${got}` }), off ? chip(`Friend price, was ${g.base}`, '.good') : null, lim < 99 && lim > 0 && !g.once ? chip(`${lim} left today`) : null));
       if (g.locked) return void pane.append(el('div.sh-wait', { text: g.why || g.locked }));
-      if (lim <= 0) return void pane.append(el('div.sh-wait', { text: g.once ? 'This one is already yours.' : 'All sold for today. More tomorrow.' }));
+      if (lim <= 0) return void pane.append(el('div.sh-wait', { text: g.once ? 'This one already belongs to you.' : 'These are all sold out today. There will be more tomorrow.' }));
       if (!g.once) pane.append(stepper(n, max, set));
-      if (short > 0) pane.append(el('div.sh-wait', { text: g.ribbons ? `You need ${short} more ${short === 1 ? 'ribbon' : 'ribbons'}.` : `You need ${short} more ${short === 1 ? 'button' : 'buttons'}.` }), el('button.btn', { disabled: true }, order ? 'Order' : 'Buy', g.ribbons ? rib(c) : coin(c)));
+      if (short > 0) pane.append(el('div.sh-wait', { text: g.ribbons ? `You’ll need ${short} more ${short === 1 ? 'ribbon' : 'ribbons'} for that.` : `You’ll need ${short} more ${short === 1 ? 'button' : 'buttons'} for that.` }), el('button.btn', { disabled: true }, order ? 'Order' : 'Buy', g.ribbons ? rib(c) : coin(c)));
       else pane.append(el('button.btn.sh-buy', { onclick: buy }, order ? 'Order' : n > 1 ? `Buy ${n}` : 'Buy', g.ribbons ? rib(total) : coin(total)));
-      if (order) pane.append(el('p.sh-small', { text: 'Arrives tomorrow morning.' }));
+      if (order) pane.append(el('p.sh-small', { text: 'It will arrive at your postbox tomorrow morning.' }));
     },
   }); return redraw;
 }
@@ -152,14 +153,14 @@ export function sellTab(G, body, win, id) {
   const pay = (k, n) => { const c = sellPrice(k) * n; if (!G.take(k, n)) return 0; (win.sold ??= []).push({ k, n, c }); return c; };
   const done = (c) => { G.earn(c, 'shop'); G.stat('sold', 1); win.purse(); win.quip('sold'); G.save(true); again(); };
   const last = win.sold?.at(-1), bar = el('div.sh-bar', {}, el('span', { text: D.buysText }));
-  if (goods.length > 1) bar.append(el('button.btn.small.plain', { onclick: async () => { const y = await G.ui.ask('Sell the whole lot?', `Everything on this shelf, for ${total.toLocaleString('en-GB')} buttons.`, [{ id: true, text: `Sell all for ${total.toLocaleString('en-GB')}` }, { id: false, text: 'Keep it', kind: 'plain' }]); if (y) { let c = 0; const lot = []; for (const g of goods) { const p = pay(g.key, g.n); if (p) { c += p; lot.push(win.sold.pop()); } } win.sold.push({ lot, c }); done(c); } } }, 'Sell all', coin(total)));
-  if (last) bar.append(el('button.btn.small.plain', { onclick: () => { if (!G.pay(last.c, 'buyback')) return; win.sold.pop(); for (const q of last.lot || [last]) G.add(q.k, q.n, { quiet: true }); G.state.stats.earned = Math.max(0, (G.state.stats.earned || 0) - last.c); win.purse(); win.say('Changed your mind? No trouble at all.'); G.save(true); again(); } }, 'Undo last sale'));
+  if (goods.length > 1) bar.append(el('button.btn.small.plain', { onclick: async () => { const y = await G.ui.ask('Sell the whole lot?', `You’ll sell everything on this shelf for ${total.toLocaleString('en-GB')} buttons.`, [{ id: true, text: `Sell all for ${total.toLocaleString('en-GB')}` }, { id: false, text: 'Keep it', kind: 'plain' }]); if (y) { let c = 0; const lot = []; for (const g of goods) { const p = pay(g.key, g.n); if (p) { c += p; lot.push(win.sold.pop()); } } win.sold.push({ lot, c }); done(c); } } }, 'Sell all', coin(total)));
+  if (last) bar.append(el('button.btn.small.plain', { onclick: () => { if (!G.pay(last.c, 'buyback')) return; win.sold.pop(); for (const q of last.lot || [last]) G.add(q.k, q.n, { quiet: true }); G.state.stats.earned = Math.max(0, (G.state.stats.earned || 0) - last.c); win.purse(); win.say('[happy] Changed your mind? That’s no trouble at all.'); G.save(true); again(); } }, 'Undo last sale'));
   shelves(G, body, win, tabId, {
-    groups: [{ goods }], before: bar, empty: 'Nothing in your backpack for this shop yet.',
+    groups: [{ goods }], before: bar, empty: 'There’s nothing in your backpack for this shop just yet.',
     tileOf: (g, on) => { const t = shopTile(G, g, on, { price: el('span.sh-pr', {}, coin(g.base)), n: g.n }); if (qualityOf(g.key)) t.append(el('span.sh-star.q' + qualityOf(g.key), { text: '★' })); return t; },
     detail(g, pane, draw) {
       const n = clamp(win.amount[tabId] || 1, 1, g.n); win.amount[tabId] = n;
-      pane.append(el('div.sh-big', { html: icon(baseId(g.key)) }), el('h3', { text: g.name }), el('p.sh-desc', { text: item(g.key).desc || 'Paid at once, at the full price.' }), el('div.sh-info', {}, chip(`You have ${g.n}`), chip(`${g.base} each`)), stepper(n, g.n, (v) => { win.amount[tabId] = v; G.audio.sfx('tick'); draw(); }),
+      pane.append(el('div.sh-big', { html: icon(baseId(g.key)) }), el('h3', { text: g.name }), el('p.sh-desc', { text: item(g.key).desc || 'You’ll be paid straight away, at the full price.' }), el('div.sh-info', {}, chip(`You have ${g.n}`), chip(`${g.base} each`)), stepper(n, g.n, (v) => { win.amount[tabId] = v; G.audio.sfx('tick'); draw(); }),
         el('button.btn.berry.sh-buy', { onclick: () => { const c = pay(g.key, n); if (c) { hop(G, win, icon(baseId(g.key))); win.amount[tabId] = 1; done(c); } } }, n > 1 ? `Sell ${n}` : 'Sell', coin(g.base * n)));
     },
   });

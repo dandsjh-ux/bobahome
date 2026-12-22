@@ -33,4 +33,6 @@ export const EXPR = {
   sad: { smile: -0.75, one: 1, w: 0.7, brow: 0.35, angle: 0.55, browOn: 1, tears: 0.8, lid: 0.08, lookY: -0.3 }, love: { smile: 1, close: 0.96, joy: 1, blush: 1, brow: 0.3 }, think: { smile: 0.15, one: 1, w: 0.45, lookX: 0.8, lookY: 0.9, brow: 0.5, angle: -0.1, browOn: 0.6 },
   busy: { smile: 0.55, w: 0.75, angle: -0.42, brow: -0.25, browOn: 0.9, lid: 0.10 }, read: { lookY: -0.75, lid: 0.18, smile: 0.7 }, munch: { smile: 0.9, blush: 0.5, close: 0.96, joy: 1 }, wink: { smile: 1, wink: 1, joy: 1, open: 0.25 }, hearts: { smile: 1, open: 0.35, heart: 1, blush: 1 },
   cross: { smile: -0.5, one: 1, w: 0.7, angle: -0.5, brow: -0.2, browOn: 1, lid: 0.15 }, shy: { smile: 0.4, blush: 1.2, lookX: -0.5, lookY: -0.6, lid: 0.12 },
+  laugh: { smile: 1, open: 0.85, close: 0.96, joy: 1, blush: 0.6, brow: 0.55, w: 1.18 }, excited: { smile: 1, open: 0.7, brow: 0.85, blush: 0.6, w: 1.15, pupil: 1.2 },
+  worried: { smile: -0.3, one: 1, w: 0.55, open: 0.14, brow: 0.55, angle: 0.55, browOn: 1, lookY: -0.15 }, proud: { smile: 0.95, lid: 0.26, brow: 0.45, blush: 0.25, lookY: 0.35, w: 1.05 },
 };

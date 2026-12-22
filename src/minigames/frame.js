@@ -1,5 +1,5 @@
 // The stage every minigame plays on: canvas, title card, picture instructions, countdown, pause, score, particles and the result window.
-import { el, clamp, ease, Sched, rand, hash01, TAU } from '../core/util.js';
+import { el, clamp, ease, Sched, rand, hash01, TAU, moodOf } from '../core/util.js';
 import { ico } from '../ui/ui.js';
 import { PEOPLE } from '../data/people.js';
 import { mk, bust, head, puppet, felt, text, circ, star, heart, hand, button, PAL, alpha } from './art.js';
@@ -71,8 +71,9 @@ export class Stage {
   miss() { this.combo = 0; this.comboEl.classList.remove('on'); }
   /** Speech bubble whose tail points at stage point x, y. */
   bubble(id, s, x, y, { dur, voice = true, wide } = {}) {
+    s = moodOf(s)[1];
     this.bubs.get(id)?.off(); const n = el('div.bub', {}, el('div', {}, el('div.b', { text: s, html: undefined }))), b = n.querySelector('.b'); b.insertAdjacentHTML('beforeend', TAIL); if (id !== 'x') b.append(el('span.who', { text: nameOf(id), style: '--who:' + colourOf(id) })); this.layer.append(n); const inner = n.firstChild; const w = inner.offsetWidth / 2 + 10, h = inner.offsetHeight + 26, X = clamp(x * this.S, w, innerWidth - w), Y = clamp(y * this.S, h + 4, innerHeight - 8); n.style.transform = `translate(${X}px,${Y}px)`; const tail = b.querySelector('.tail'); tail.style.left = `calc(50% + ${clamp(x * this.S - X, -w + 40, w - 40)}px)`;
-    const d = dur ?? clamp(1.2 + s.length * 0.05, 1.6, 4), off = this.sched.after(d, () => o.off()), o = { off: () => { off(); n.remove(); if (this.bubs.get(id) === o) this.bubs.delete(id); } }; this.bubs.set(id, o); this.talkTill[id] = this.t + Math.min(d, 0.4 + s.length * 0.045); if (voice && id !== 'x') this.G.audio.babble(voiceOf(id), s.length); return o;
+    const d = Math.max(dur ?? 0, clamp(1.4 + s.length * 0.055, 1.8, 5.5)), off = this.sched.after(d, () => o.off()), o = { off: () => { off(); n.remove(); if (this.bubs.get(id) === o) this.bubs.delete(id); } }; this.bubs.set(id, o); this.talkTill[id] = this.t + Math.min(d, 0.4 + s.length * 0.045); if (voice && id !== 'x') this.G.audio.babble(voiceOf(id), s.length); return o;
   }
   quiet() { for (const b of [...this.bubs.values()]) b.off(); }
   // ---------- the strip along the top

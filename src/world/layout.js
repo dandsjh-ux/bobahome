@@ -17,22 +17,22 @@ export const zoneAt = (x, z) => ZONES.find((q) => x >= q.x && x < q.x + q.w && z
 
 // Sixteen plots of 16 x 16 tiles. level: 0 old tools, 1 copper, 2 silver, -1 open from the start.
 export const PLOTS = [
-  { id: 'orchard', name: 'Old Orchard', c: 0, r: 0, level: 1, note: 'Fruit trees and a picnic rug' },
-  { id: 'garden', name: 'Backyard Garden', c: 1, r: 0, level: 0, note: 'Flowers, herbs and a hammock' },
-  { id: 'bees', name: 'Bee Meadow', c: 2, r: 0, level: 1, note: 'Hives and wildflowers' },
-  { id: 'stable', name: 'Stable Meadow', c: 3, r: 0, level: 2, note: 'Ponies and a small ring' },
+  { id: 'orchard', name: 'Old Orchard', c: 0, r: 0, level: 1, note: 'Shady fruit trees, and a picnic rug' },
+  { id: 'garden', name: 'Backyard Garden', c: 1, r: 0, level: 0, note: 'Flowers, herbs and a swinging hammock' },
+  { id: 'bees', name: 'Bee Meadow', c: 2, r: 0, level: 1, note: 'Buzzing hives among the wildflowers' },
+  { id: 'stable', name: 'Stable Meadow', c: 3, r: 0, level: 2, note: 'A home for ponies, with a little ring' },
   { id: 'workshop', name: 'Workshop Yard', c: 0, r: 1, level: 0, note: 'A craft bench and storage' },
-  { id: 'yard', name: 'Cottage Yard', c: 1, r: 1, level: -1, note: 'Home, postbox and front step' },
-  { id: 'pond', name: 'The Pond', c: 2, r: 1, level: 0, note: 'Fish, a dock and lily pads' },
-  { id: 'barn', name: 'Barn Paddock', c: 3, r: 1, level: 1, note: 'Goats, sheep and cows' },
-  { id: 'coop', name: 'Coop Corner', c: 0, r: 2, level: 0, note: 'Hens, ducks and rabbits' },
+  { id: 'yard', name: 'Cottage Yard', c: 1, r: 1, level: -1, note: 'Your home, your postbox and your front step' },
+  { id: 'pond', name: 'The Pond', c: 2, r: 1, level: 0, note: 'Fish, a little dock and lily pads' },
+  { id: 'barn', name: 'Barn Paddock', c: 3, r: 1, level: 1, note: 'A field for goats, sheep and cows' },
+  { id: 'coop', name: 'Coop Corner', c: 0, r: 2, level: 0, note: 'A corner for hens, ducks and rabbits' },
   { id: 'first', name: 'First Field', c: 1, r: 2, level: -1, note: '64 tiles ready to plant' },
-  { id: 'long', name: 'Long Field', c: 2, r: 2, level: 1, note: 'Room for big harvests' },
-  { id: 'stony', name: 'Stony Field', c: 3, r: 2, level: 2, note: 'Stone, then root crops' },
-  { id: 'glass', name: 'Glasshouse Terrace', c: 0, r: 3, level: 2, note: 'Tropical crops all year' },
-  { id: 'bramble', name: 'Bramble Field', c: 1, r: 3, level: 1, note: 'Wild berries, then crops' },
-  { id: 'sunny', name: 'Sunny Field', c: 2, r: 3, level: 2, note: 'Giant crops grow here' },
-  { id: 'well', name: 'Old Well Grove', c: 3, r: 3, level: 2, note: 'Shade, mushrooms and a well' },
+  { id: 'long', name: 'Long Field', c: 2, r: 2, level: 1, note: 'Lots of room for big harvests' },
+  { id: 'stony', name: 'Stony Field', c: 3, r: 2, level: 2, note: 'Stony now, but good for root crops' },
+  { id: 'glass', name: 'Glasshouse Terrace', c: 0, r: 3, level: 2, note: 'Sunny crops all year round' },
+  { id: 'bramble', name: 'Bramble Field', c: 1, r: 3, level: 1, note: 'Wild berries now, and crops later' },
+  { id: 'sunny', name: 'Sunny Field', c: 2, r: 3, level: 2, note: 'Where giant crops like to grow' },
+  { id: 'well', name: 'Old Well Grove', c: 3, r: 3, level: 2, note: 'Cool shade, mushrooms and an old well' },
 ].map((p) => ({ ...p, x: p.c * 16, z: p.r * 16, w: 16, d: 16 }));
 export const plotAt = (x, z) => (x < 0 || z < 0 || x >= 64 || z >= 64 ? null : PLOTS[Math.floor(z / 16) * 4 + Math.floor(x / 16)]);
 export const plot = (id) => PLOTS.find((p) => p.id === id);
