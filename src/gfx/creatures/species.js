@@ -57,7 +57,7 @@ function bear(id, look) {
     if (p[1] > hy + 0.12 && ax < 0.09) v.len *= 1.35;
   };
   return {
-    up: true, hero: true, S: ht, cell: 0.0262, J, shapes, paint, look: L, headY: hy, bottom: bo ? 0.17 : 0.15, tall: ey + 0.13 * earBig, wide: 0.36, crown: ey + 0.14 - J.head[1], shapeKey: [L.round, L.ears, L.muzzle, L.tail].join(),
+    up: true, hero: true, S: ht, cell: 0.029, J, shapes, paint, look: L, headY: hy, bottom: bo ? 0.17 : 0.15, tall: ey + 0.13 * earBig, wide: 0.36, crown: ey + 0.14 - J.head[1], shapeKey: [L.round, L.ears, L.muzzle, L.tail].join(),
     solids: bo ? [{ p: [0, 0.36, 0.02], r: [0.30 * R, 0.27, 0.29 * R] }, { p: [0, 0.54, 0], r: [0.23, 0.2, 0.225] }, { p: [0, hy - 0.01, 0.03], r: [0.275, 0.225, 0.26] }] : [{ p: [0, 0.35, 0.02], r: [0.31 * R, 0.29, 0.295 * R] }, { p: [0, hy, 0.03], r: [0.275, 0.235, 0.26] }],
     cols: [L.main, L.belly, L.tip, '#4a3328', '#eba79b'], fur: { scale: bo ? 1.1 : 1.3, droop: bo ? 0.62 : 0.34, fuzz: 0.4, freckle: pat === 'freckles' ? 1 : 0, marble: pat === 'marbled' ? 1 : 0 },
     eyes: { ...eye }, nose: { y: noseY, r: { button: 0.026, oval: 0.030, heart: 0.030, triangle: 0.030, tiny: 0.020, big: 0.040 }[L.nose] || 0.028, type: L.nose }, mouth: { y: noseY - 0.052, r: 0.062, w: bo ? 0.80 : 0.72 },
