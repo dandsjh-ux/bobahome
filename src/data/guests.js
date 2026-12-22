@@ -1,0 +1,15 @@
+// Neighbours who sleep in the guest room: two lines at breakfast, what they leave on the pillow, and what the storybook says.
+export const BREAKFAST = {
+  marla: { lines: ['I was up at four. Your stove and I are friends now.', 'Eat. You are round, but you could be rounder.'], gift: ['bread', 2], page: 'Marla made three breakfasts, one after another. Nobody got up from the table until nearly nine.' },
+  oswin: { lines: ['Slept like a plank. From me, that is praise.', 'I tightened one hinge. All right, four hinges.'], gift: ['wood', 15], page: 'Oswin ate his toast standing up, listening. “Good house,” he said at last. “Quiet joints.”' },
+  pim: { lines: ['I dreamed about seeds! All night! Small ones!', 'Is it breakfast? Is it still breakfast?'], gift: ['daisy_white', 4], page: 'Pim told the whole dream, with paws. It had a beginning, eleven middles and no end.' },
+  juniper: { lines: ['Your blanket told me a nice slow story.', 'I mended one corner of it. It was shy.'], gift: ['wool', 2], page: 'Juniper buttered the toast right to the edges and looked out at the morning as if it were wool.' },
+  nori: { lines: ['No waves under the bed. Strange. I still slept.', 'Sailor’s breakfast. Do not ask what is in it.'], gift: ['perch', 1], page: 'Nori taught the teaspoons to be boats. Two sank. The marmalade was very brave about it.' },
+  clementine: { lines: ['I slept. Then I rested. Now I am pausing.', 'A slow breakfast is the best kind. Sit.'], gift: ['honey', 1], page: 'Nobody spoke for a long time, and it was not a gap. It was Clementine’s favourite part.' },
+  quill: { lines: ['Books beside the bed! My friends, I read them all!', 'Toast is simply bread with a past.'], gift: ['crystal', 1], page: 'Quill gave a short talk on the history of the egg. It was not short. The eggs went cold, happily.' },
+  tilly: { lines: ['Your tap dripped, so I knitted it a hat.', 'Careful with the kettle. It waves now.'], gift: ['ore', 2], page: 'The kettle boiled, waved, and played four notes. Tilly said it had always wanted to.' },
+  alder: { lines: ['I fitted in the bed. Most of me did.', 'I made porridge. There is rather a lot of it.'], gift: ['milk', 2], page: 'There was porridge in the pot, the jug and one clean flowerpot. It was very good porridge.' },
+  maple: { lines: ['No letters to carry before breakfast! Imagine!', 'I ran round the house twice. It is a good house.'], gift: ['honey', 1], page: 'Maple stamped all three napkins by mistake. They were delivered to the washing-up, first class.' },
+  tansy: { lines: ['I have slept in many beds. This one listened.', 'At my age, breakfast is an adventure.'], gift: ['mint', 3], page: 'Tansy remembered the cottage when Bramble was small. “It laughed like this then, too,” said Tansy.' },
+  fig: { lines: ['I wrote a lullaby for your ceiling. It wept.', 'Toast! Golden, humble, a little burnt. Like me.'], gift: ['bread', 1], page: 'Fig played the toast song. It has one verse, and the verse is mostly “toast”. Everybody joined in.' },
+};

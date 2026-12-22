@@ -7,6 +7,7 @@ import { item, itemName, baseId, qualityOf, ITEMS } from '../data/items.js';
 import { FURN } from '../data/furniture.js';
 import { outfit } from '../data/outfits.js';
 import { SCENES, CUP_RECIPE, CUP_GIFT } from '../data/scenes.js';
+import { BREAKFAST } from '../data/guests.js';
 import marla from '../data/dialogue/marla.js'; import oswin from '../data/dialogue/oswin.js'; import pim from '../data/dialogue/pim.js'; import juniper from '../data/dialogue/juniper.js'; import nori from '../data/dialogue/nori.js'; import clementine from '../data/dialogue/clementine.js'; import quill from '../data/dialogue/quill.js'; import tilly from '../data/dialogue/tilly.js'; import alder from '../data/dialogue/alder.js'; import maple from '../data/dialogue/maple.js'; import tansy from '../data/dialogue/tansy.js'; import fig from '../data/dialogue/fig.js';
 const LINES = { marla, oswin, pim, juniper, nori, clementine, quill, tilly, alder, maple, tansy, fig }, IDS = Object.keys(PEOPLE);
 const FEST = { picnic: 'blossom', seedfair: 'seedfair', regatta: 'regatta', derby: 'derby', harvest: 'harvest', moon: 'moon', snowbear: 'snowbear', longnight: 'longnight' };
@@ -22,7 +23,7 @@ const DAY = { // four stops each: morning, midday, late afternoon, evening
 };
 const VISIT = { garden: at(22.6, 30.2, 0.4), hammock: at(HOME.hammock.x + 1.3, HOME.hammock.z + 1.5, 0, 'yawn'), pond: at(35.6, 27.4, 2.2), field: at(18, 34, 0.4, 'scratch') };
 export default {
-  id: 'people', defaults: () => ({ p: {}, just: {}, visitor: null }),
+  id: 'people', defaults: () => ({ p: {}, just: {}, visitor: null, guest: null, stayed: {} }),
   init(G) {
     this.G = G; G.people = this; this.s = G.state.people; this.a = {}; this.opts = []; this.t = 0; this.near = 0; this.mut = 20; for (const id of IDS) this.s.p[id] ??= { pts: 0, known: [], used: {}, th: {} };
     const J = (k, o = {}) => (this.s.just[k] = { d: G.time.day, ...o });
@@ -35,22 +36,42 @@ export default {
   actor(id) { const p = PEOPLE[id]; if (!p) return null; if (this.a[id]) return this.a[id]; const G = this.G, a = new Actor(G, { id, name: p.first, kind: p.animal, voice: p.voice, colour: p.colour, x: 132, z: 40, loc: 'out', speed: { pim: 4.4, maple: 4.2, tansy: 1.1, clementine: 1.6 }[id] || 2.4 }); a.hidden = true; a.person = id; this.a[id] = a; const w = this.where(id); this._put(a, w); return a; },
   seg() { const h = this.G.time.min / 60; return h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 2 : h < 21.5 ? 3 : 4; },
   where(id) {
-    const G = this.G, g = this.seg(), dos = G.time.dayOfSeason; if (g === 4) return null; if (id === 'tansy' && G.time.day === 1 && !G.state.story?.done?.arrive && G.time.min > 1080) return null; if (G.festivals?.today?.() && G.time.min >= 600 && G.time.min < 1140) { const i = IDS.indexOf(id); return ring(i * 30 + 15, 7.6 + (i % 2), i % 3 ? undefined : 'happy'); }
+    const G = this.G, g = this.seg(), dos = G.time.dayOfSeason, u = this.s.guest; if (u?.id === id && u.d === G.time.day && G.time.min >= 300 && G.time.min < 540) return u.spot; if (g === 4) return null; if (id === 'tansy' && G.time.day === 1 && !G.state.story?.done?.arrive && G.time.min > 1080) return null; if (G.festivals?.today?.() && G.time.min >= 600 && G.time.min < 1140) { const i = IDS.indexOf(id); return ring(i * 30 + 15, 7.6 + (i % 2), i % 3 ? undefined : 'happy'); }
     if (this.s.visitor?.id === id && this.s.visitor.d === G.time.day && G.time.min >= 840 && G.time.min < 1020) { const v = VISIT[this.s.visitor.at]; return { ...v, home: true }; }
     if (['fig', 'pim'].includes(id) && dos % 7 === 5 && g === 3) return id === 'fig' ? at(133.2, 24.4, -1, 'eat') : DAY.pim[3]; const w = DAY[id][g]; if (!w) return null;
     if (G.time.wet && w.tag !== 'shop' && !['nori', 'clementine', 'fig', 'tansy'].includes(id) && g < 3) return DAY[id].find((q) => q?.tag === 'shop'); if (id === 'alder' && g === 2 && dos % 3 === 0) return at(WOOD_CLEARING.x + 3, WOOD_CLEARING.z + 3, -2, 'sit', 'wood'); return w;
   },
-  _put(a, w) { if (!w) { a.hidden = true; a.wh = null; return; } a.hidden = false; a.wh = w; const f = this.G.world.gridOf('out').nearestFree(w.x, w.z, 3) || w; a.place(f.x, f.z, w.face, 'out'); a.idle(); if (w.anim) a.play(w.anim); },
+  _put(a, w) { if (!w) { a.hidden = true; a.wh = null; return; } a.hidden = false; a.wh = w; const loc = w.loc || 'out', f = this.G.world.gridOf(loc).nearestFree(w.x, w.z, 3) || w; a.place(f.x, f.z, w.face, loc); a.idle(); if (w.anim) a.play(w.anim); },
   /** Send everyone to their stop: walking if someone could see, otherwise simply there. */
   _plan(jump) {
     const P = this.G.player.pos; for (const id in this.a) {
       const a = this.a[id]; if (a.busyStory || a.busy) continue; const w = this.where(id), o = a.wh; if (!jump && ((!w && !o) || (w && o && w.x === o.x && w.z === o.z && w.anim === o.anim))) continue;
+      if ((w?.loc || 'out') !== a.loc) { if (a.loc === this.G.world.loc && !a.hidden && !jump) this._bye(a); else this._put(a, w); continue; }
       const d = Math.hypot(a.pos.x - P.x, a.pos.z - P.z), far = !w ? 0 : Math.hypot(w.x - P.x, w.z - P.z); if (jump || a.hidden || !w || d > 40 || far > 60 || this.G.world.loc !== 'out') { this._put(a, w); continue; } a.wh = w; a.idle(); a.walkTo(w.x, w.z, { face: w.face }).then((ok) => { if (a.wh !== w || a.busy) return; if (!ok) { if (a.distTo(this.G.player) > 14) this._put(a, w); return; } if (w.anim) a.play(w.anim); });
     }
   },
   atWork(id) { return this.where(id)?.tag === 'shop'; },
   minute(G) { this._plan(); },
-  morning(G) { this._visitor(); this._plan(true); },
+  morning(G, news) { this._visitor(); this._guest(news); this._plan(true); },
+  /** The room upstairs, or beside the parlour, that has been made a guest room. */
+  guestRoom() { const R = this.G.house?.s?.rooms || {}; return ['side', 'west', 'east', 'attic'].find((r) => this.G.builder?.has(r) && R[r]?.kind === 'guest'); },
+  /** With a guest room ready, a neighbour from the second cup up sometimes stays the night and is there for breakfast until nine. */
+  _guest(news) {
+    const G = this.G, s = this.s, day = G.time.day, r = G.dayRng('guest'), first = !Object.keys(s.stayed ??= {}).length; s.guest = null; if (!this.guestRoom() || G.festivals?.today?.()) return;
+    const last = Math.max(-9, ...Object.values(s.stayed)); if (!first && (day - last < 3 || r() > 0.5)) return; const c = IDS.filter((id) => this.cups(id) >= 2 && s.visitor?.id !== id).sort((a, b) => (s.stayed[a] || 0) - (s.stayed[b] || 0)); if (!c.length) return;
+    const id = c[Math.floor(r() * Math.min(3, c.length))], k = G.builder.has('kitchen'); s.stayed[id] = day; s.guest = { id, d: day, ate: false, spot: k ? { x: 0.9, z: 0.6, face: 0, loc: 'h_kitchen', tag: 'guest' } : { x: 1.6, z: 0.9, face: 0, loc: 'h_main', tag: 'guest' } };
+    news?.push({ icon: 'bed', text: `${PEOPLE[id].first} stayed the night! Breakfast is in the ${k ? 'kitchen' : 'cottage'}, until nine.` });
+  },
+  async _bye(a) { if (a.busyStory) return; a.busyStory = true; a.play('wave', { dur: 1.6 }); a.say('Thank you for having me!'); await this.G.sched.wait(2.2); await this.G.ui.fade?.(() => { a.busyStory = false; this._put(a, this.where(a.person)); }, ''); a.busyStory = false; },
+  /** Breakfast for three: a few words, a page of the storybook and something left on the pillow. */
+  async breakfast(id) {
+    const G = this.G, a = this.actor(id), B = BREAKFAST[id], u = this.s.guest; if (a.busy || G.locked) return; a.busy = 'talk'; u.ate = true; const own = !G.cam.taken; a.stop(); a.faceTo(G.player); G.player.faceTo(a);
+    if (own) G.cam.shot({ x: (a.pos.x + G.player.pos.x) / 2, z: (a.pos.z + G.player.pos.z) / 2, y: a.pos.y + 0.8, yaw: G.cam.yaw, pitch: 0.5, dist: 6 }, 0.8);
+    try {
+      a.play('wave', { dur: 1.4 }); await a.talk(B.lines); if (G.partner.loc === G.player.loc) { G.partner.play('happy', { dur: 1.4 }); await G.partner.talk('More toast, please.'); }
+      await G.ui.narrate([{ text: B.page }], { title: 'Breakfast for three', art: 'teacup' }); const [g, n] = B.gift; G.add(g, n); G.audio.sfx('gift'); this.addFriend(id, 20); G.stat('guests'); this.s.p[id].hi = G.time.day; this.s.p[id].n = 1; G.bus.emit('chat', id);
+    } finally { if (own) G.cam.release(); a.busy = null; a.idle(); G.save(); }
+  },
   /** From the second cup, a neighbour may drop by in the afternoon. */
   _visitor() { const G = this.G, r = G.dayRng('visitor'); this.s.visitor = null; if (G.time.wet || G.festivals?.today?.()) return; const c = IDS.filter((id) => this.cups(id) >= 2); if (!c.length || r() > 0.45) return; const k = Object.keys(VISIT); this.s.visitor = { id: c[Math.floor(r() * c.length)], at: k[Math.floor(r() * k.length)], d: G.time.day }; },
   update(G, dt) {
@@ -75,6 +96,7 @@ export default {
   /** Other parts add things to do with someone: {id, who, icon, text, when(), act()} */
   addOption(o) { this.opts = this.opts.filter((q) => !(q.id === o.id && q.who === o.who)); this.opts.push(o); },
   async menu(id) {
+    if (this.s.guest?.id === id && !this.s.guest.ate && this.actor(id).wh?.tag === 'guest') return this.breakfast(id);
     const G = this.G, a = this.actor(id), p = this.s.p[id], L = LINES[id], day = G.time.day; if (a.busy || G.locked) return; a.busy = 'talk'; a.stop(); const back = a.heading; a.idle(); a.faceTo(G.player); G.player.faceTo(a); if (G.partner.loc === 'out' && G.partner.distTo(a) < 6 && !G.partner.walking && !G.partner.lift) G.partner.faceTo(a);
     const own = !G.cam.taken; if (own) G.cam.shot({ x: (a.pos.x + G.player.pos.x) / 2, z: (a.pos.z + G.player.pos.z) / 2, y: a.pos.y + 1, yaw: G.cam.yaw, pitch: 0.42, dist: 7.5 }, 0.8);
     try {
