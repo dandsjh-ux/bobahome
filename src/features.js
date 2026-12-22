@@ -1,0 +1,23 @@
+// Order matters: places first, then systems, then the companion, story and menus that talk to all of them.
+import builder from './systems/builder.js';
+import land from './world/land.js';
+import buildings from './world/buildings.js';
+import house from './house/house.js';
+import farm from './systems/farm.js';
+import kitchen from './systems/kitchen.js';
+import fishing from './systems/fishing.js';
+import animals from './systems/animals.js';
+import forage from './systems/forage.js';
+import people from './systems/people.js';
+import post from './systems/post.js';
+import shops from './systems/shops.js';
+import minigames from './minigames/index.js';
+import festivals from './systems/festivals.js';
+import stall from './systems/stall.js';
+import stars from './systems/stars.js';
+import photo from './ui/photo.js';
+import companion from './systems/companion.js';
+import story from './systems/story.js';
+import homebook from './ui/homebook.js';
+import menus from './ui/menus.js';
+export const FEATURES = [builder, land, buildings, house, farm, kitchen, fishing, animals, forage, people, post, shops, minigames, festivals, stall, stars, photo, companion, story, homebook, menus];
