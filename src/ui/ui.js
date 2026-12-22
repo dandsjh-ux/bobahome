@@ -83,7 +83,7 @@ export class UI {
     if (v.z > 1) { b.n.style.display = b.tap ? '' : 'none'; if (!b.tap) return; v.set(0, 0.2, 0); }
     let x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; const bw = b.inner.offsetWidth / 2 + 14, bh = b.inner.offsetHeight + 30;
     const off = x < -80 || x > W + 80 || y < -60 || y > H + 200; b.n.style.display = off && !b.tap ? 'none' : '';
-    x = clamp(x, bw, W - bw); y = clamp(y, bh, H - 20); b.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    x = clamp(x, bw, W - bw); y = clamp(y, bh, H - 20); b.px = x; b.py = y; b.w = bw * 2; b.h = bh; b.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
   /** A short picture emote over a head: heart, note, sleep, surprise, question, sparkle, sad */
   emote(who, id, dur = 1.6) { return this.bubble(who, '', { kind: 'emote', html: `<span class="ico" style="display:block">${icon('em_' + id)}</span>`, dur }); }
@@ -184,5 +184,10 @@ export class UI {
   cutscene(on) { this.root.classList.toggle('cut', on); }
   mini(on) { this.root.classList.toggle('mini', on); }
   get busy() { return this.wins.length > 0 || !!this._story || !!this._next || !!this._pop || this.fadeBox.classList.contains('on') || [...this.bubbles].some((b) => b.tap); }
-  frame() { for (const b of this.bubbles) this._placeBubble(b); this.refreshHud(); }
+  frame() {
+    const list = [...this.bubbles]; for (const b of list) this._placeBubble(b);
+    // two bubbles side by side: lift the one whose speaker is further up the screen
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; if (a.px === undefined || b.px === undefined || a.n.style.display === 'none' || b.n.style.display === 'none') continue; const wx = (a.w + b.w) / 2 - Math.abs(a.px - b.px); if (wx <= 0) continue; const up = a.py <= b.py ? a : b, dn = up === a ? b : a, need = up.py - (dn.py - dn.h - 10); if (need > 0) { up.lift = Math.min(need, up.py - up.h - 6); up.py -= Math.max(0, up.lift); up.n.style.transform = `translate(${up.px.toFixed(1)}px,${up.py.toFixed(1)}px)`; } }
+    this.refreshHud();
+  }
 }
