@@ -1,0 +1,2 @@
+export default { id: 'mg_quiet', name: 'Quiet Paws', who: 'quill', time: 10, stars: [1, 2], hello: 'Hello', blurb: 'x', cheer: ['a','b','c'], create: () => ({ update() {}, draw() {} }) };
+export const BUGS=[]; export const bugArt=()=>document.createElement("i");
