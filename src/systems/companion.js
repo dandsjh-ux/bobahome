@@ -46,7 +46,7 @@ export default {
   get with() { return this.G.state.companion.follow; },
   /** Refresh the round portrait at the top right. */
   face() { const G = this.G, p = G.partner; G.ui.mateTag.textContent = p.name; const url = G.portrait?.(p.id, 140); G.ui.mateFace.innerHTML = url ? `<img alt="" src="${url}">` : ''; if (!url) G.ui.mateFace.append(ico(p.id, 'pic')); },
-  _partnerSpot() { const G = this.G; G.world.removeSpot('partner'); G.world.addSpot({ id: 'partner', actor: G.partner, r: 1.5, h: 1.1, priority: -0.75, icon: 'hug', label: () => G.partner.name, when: () => !this.busy && !(G.world.loc === 'out' && G.farm?.tool && G.farm.tool !== 'paw' && G.world.zone === 'home'), act: () => this.menu() }); },
+  _partnerSpot() { const G = this.G; G.world.removeSpot('partner'); G.world.addSpot({ id: 'partner', actor: G.partner, r: 1.5, h: 1.1, priority: -1.7, icon: 'hug', label: () => G.partner.name, when: () => !this.busy && !(G.world.loc === 'out' && G.farm?.tool && G.farm.tool !== 'paw' && G.world.zone === 'home'), act: () => this.menu() }); },
   follow(on, quiet) { const G = this.G; G.state.companion.follow = on; this.act = null; G.partner.stop(); G.partner.lift = 0; G.partner.keepAnim = false; if (on) G.partner.idle(); if (!quiet) G.partner.say(on ? rand.pick(['Coming with you!', 'Paw in paw. Off we go!', 'Wait for me!']) : rand.pick(['I will potter about, then.', 'See you soon!', 'I shall be cosy. Have fun.'])); if (!on) G.sched.after(2, () => this._maybeNew(true)); },
   // ------------------------------------------------------------ the menu for being nice to each other
   menu() {

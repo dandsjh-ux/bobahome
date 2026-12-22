@@ -94,7 +94,7 @@ vec3 arrive(vec3 wpos, vec3 mv, vec3 n, float w, out vec3 back) {
 #ifdef USE_SKINNING
   uniform highp sampler2D boneTexture;
   mat4 boneM(float i) { int size = textureSize(boneTexture, 0).x, j = int(i) * 4, x = j % size, y = j / size; return mat4(texelFetch(boneTexture, ivec2(x, y), 0), texelFetch(boneTexture, ivec2(x + 1, y), 0), texelFetch(boneTexture, ivec2(x + 2, y), 0), texelFetch(boneTexture, ivec2(x + 3, y), 0)); }
-  mat4 skinM() { mat4 m = boneM(skinIndex.x) * skinWeight.x; if (skinWeight.y > .002) m += boneM(skinIndex.y) * skinWeight.y; if (skinWeight.z > .002) m += boneM(skinIndex.z) * skinWeight.z; if (skinWeight.w > .002) m += boneM(skinIndex.w) * skinWeight.w; return m; }
+  mat4 skinM() { vec4 w = skinWeight * step(.002, skinWeight); w /= max(w.x + w.y + w.z + w.w, 1e-4); mat4 m = boneM(skinIndex.x) * w.x; if (w.y > 0.) m += boneM(skinIndex.y) * w.y; if (w.z > 0.) m += boneM(skinIndex.z) * w.z; if (w.w > 0.) m += boneM(skinIndex.w) * w.w; return m; } // weights must add up to 1: bones hold map positions, so any shortfall drags fur towards (0, 0)
 #endif
 `;
 const FRAG_HEAD = /* glsl */`
@@ -178,7 +178,7 @@ export function furMaterial(o = {}) {
     uStrand: { value: strandTexture() }, uCol: { value: ['#c98f4e', '#f3dfbd', '#7a5135', '#4a3328', '#f0a8a0'].map((c) => new THREE.Color(c)) }, uBlushCol: { value: new THREE.Color('#ff8f86') },
     uLayers: { value: 0 }, uLen: { value: 0.1 }, uPuff: { value: 1 }, uFlat: { value: 0.5 }, uWrap: { value: 0.35 }, uWetB: { value: 0 }, uSnowB: { value: 0 }, uScale: { value: 1 / 0.24 }, uLod: { value: 0 },
     uCurl: { value: 0 }, uSpine: { value: 0 }, uFreckle: { value: 0 }, uMarble: { value: 0 }, uFuzz: { value: 0.35 }, uBlush: { value: new THREE.Vector4(0.2, 0.8, 0.2, 0.05) }, uBlushOn: { value: 0 }, uSkin: { value: 0 }, uGlow: { value: new THREE.Color(0, 0, 0) },
-    uDroop: { value: new THREE.Vector3(0, -0.35, 0) }, uLag: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector3() }, uWindV: { value: new THREE.Vector3() }, uRoot: { value: new THREE.Vector3() }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+    uDroop: { value: new THREE.Vector3(0, -0.35, 0) }, uLag: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector3() }, uWindV: { value: new THREE.Vector3() }, uRoot: { value: new THREE.Vector3() }, uPress: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
   }) });
   return m;
 }

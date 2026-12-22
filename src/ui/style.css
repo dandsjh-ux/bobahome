@@ -63,7 +63,7 @@ svg.ic{display:block;width:100%;height:100%;overflow:visible}
 body.left #act{right:auto;left:calc(26px + var(--safeL))}body.left #ring{right:auto;left:calc(148px + var(--safeL));flex-direction:row}
 #stick{width:132px;height:132px;border-radius:50%;background:rgba(255,247,232,.35);border:3px dashed rgba(255,247,232,.85);transform:translate(-50%,-50%);opacity:0;transition:opacity .15s}
 #stick.on{opacity:1}#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--cream);box-shadow:0 4px 10px rgba(60,35,25,.3)}
-#hint{left:50%;bottom:calc(28px + var(--safeB));transform:translateX(-50%);max-width:min(560px,52vw);text-align:center;padding:14px 26px;font-weight:700;pointer-events:auto;display:none}#hint.on{display:block;animation:pop .35s}
+#hint{left:50%;bottom:calc(126px + var(--safeB));transform:translateX(-50%);max-width:min(560px,52vw);text-align:center;padding:14px 26px;font-weight:700;pointer-events:auto;display:none}#hint.on{display:block;animation:pop .35s}
 
 /* speech bubbles */
 .bub{left:0;top:0;will-change:transform;pointer-events:none;z-index:5}
