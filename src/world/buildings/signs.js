@@ -1,7 +1,7 @@
 // All painted lettering in the world on one canvas: shop boards, way signs, notices, festival banners.
 import * as THREE from 'three';
 import { SHOPS } from '../layout.js';
-const W = 1024, H = 1536;
+const W = 1024, H = 1792;
 export const SIGNS = {}, WHITE = [16 / W, 1 - 16 / H];
 const LOOK = { // board, edge, letters
   thatch: ['#f0cf8e', '#9a6a3a', '#5a3a24'], nook: ['#3f5a86', '#26395c', '#fff0cf'], post: ['#d9573f', '#9c3527', '#fff6e4'], bakery: ['#fbe3c4', '#c8793f', '#8a3b32'], woolly: ['#a88bcb', '#6f549a', '#fff6ee'],
@@ -14,7 +14,7 @@ const way = (id, text, arrow) => put(id, 250, 70, { text, b: '#f3dcae', e: '#a47
 way('to_village', 'Thimblebrook', 1); way('to_home', 'Bo and Ba', -1); way('to_wood', 'The wood', -1); way('to_cove', 'Shell Cove', 1); way('to_home2', 'Home', -1); way('to_village2', 'Village', 1); way('home', 'Bo and Ba'); way('news', 'Today'); way('soon', 'Oswin at work'); way('market', 'Market');
 const FEST = { blossom: ['Blossom Picnic', '#f7b7c8', '#b84a72', '#7a2f4d'], seedfair: ['Seed Fair', '#d9e8a0', '#7f9e3f', '#4b6424'], regatta: ['Lantern Regatta', '#9fd6ea', '#3f8fb5', '#1f5674'], derby: ['Fishing Derby', '#7cc0d8', '#2f6f94', '#fffdf0'], harvest: ['Harvest Table', '#f4bd63', '#b8651f', '#6e3312'], moon: ['Moon Night', '#4a5591', '#2b3364', '#ffe9ae'], snowbear: ['Snow Bear Contest', '#e4f0fb', '#7fa3cf', '#3f5f92'], longnight: ['The Long Night', '#a83c4a', '#6e2230', '#ffe2a6'] };
 for (const [id, [text, b, e, t]] of Object.entries(FEST)) put('fest_' + id, 508, 84, { text, b, e, t });
-put('notes', 250, 180, { draw: notes }); put('clock', 180, 180, { draw: clock }); put('letter', 120, 84, { draw: letter }); put('books', 380, 90, { draw: books }); put('ruler', 380, 40, { draw: ruler });
+put('notes', 250, 180, { draw: notes }); put('clock', 180, 180, { draw: clock }); put('letter', 120, 84, { draw: letter }); put('books', 380, 90, { draw: books }); put('ruler', 380, 40, { draw: ruler }); put('straw', 256, 200, { draw: straw });
 { let x = 40, row = 0; for (const s of list) { if (x + s.w > W) { x = 0; y += row + 4; row = 0; } s.x = x; s.y = y; x += s.w + 4; row = Math.max(row, s.h); SIGNS[s.id] = { u0: (x - s.w - 3) / W, u1: (x - 5) / W, v0: 1 - (y + s.h - 1) / H, v1: 1 - (y + 1) / H, aspect: s.w / s.h }; } if (y + row > H) console.warn('sign atlas is too small', y + row); }
 
 function board(c, s) {
@@ -36,6 +36,8 @@ function clock(c, { x, y: Y, w, h }) {
 function letter(c, { x, y: Y, w, h }) { c.fillStyle = '#fffaf0'; c.fillRect(x, Y, w, h); c.strokeStyle = '#c9a98a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + 4, Y + 6); c.lineTo(x + w / 2, Y + h * 0.58); c.lineTo(x + w - 4, Y + 6); c.stroke(); c.fillStyle = '#d9486e'; c.beginPath(); c.arc(x + w / 2, Y + h * 0.56, 12, 0, 7); c.fill(); }
 function books(c, { x, y: Y, w, h }) { c.fillStyle = '#4a3226'; c.fillRect(x, Y, w, h); const C = ['#d9573f', '#5fa55a', '#f0c05a', '#4f7fb8', '#b86a9a', '#e58a4a', '#6fb0a8', '#f3e6cc']; let a = 4, i = 0; while (a < w - 16) { const q = 11 + ((i * 7) % 11), r = h * (0.68 + ((i * 13) % 7) * 0.04); c.fillStyle = C[(i * 5 + (i >> 2)) % 8]; c.fillRect(x + a, Y + h - r, q, r); c.fillStyle = 'rgba(255,246,220,.75)'; c.fillRect(x + a + 2, Y + h - r * 0.82, q - 4, 4); c.fillRect(x + a + 2, Y + h - r * 0.3, q - 4, 3); a += q + 1; i++; if (i % 9 === 8) a += 8; } }
 function ruler(c, { x, y: Y, w, h }) { c.fillStyle = '#f6cf66'; c.fillRect(x, Y, w, h); c.fillStyle = '#6b4530'; for (let i = 0; i <= 38; i++) c.fillRect(x + 3 + i * (w - 6) / 38 - 1, Y, 3, h * (i % 5 ? 0.3 : 0.55)); c.font = `700 ${h * 0.45}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; for (let i = 1; i < 8; i++) c.fillText(String(i), x + 3 + i * 5 * (w - 6) / 38, Y + h - 3); }
+
+function straw(c, { x, y: Y, w, h }) { c.fillStyle = '#e9e2d2'; c.fillRect(x, Y, w, h); const r = (i) => { const s = Math.sin(i * 91.7) * 4375.5; return s - Math.floor(s); }; c.lineCap = 'round'; for (let i = 0; i < 420; i++) { const a = x + r(i) * w, b = Y + r(i + 0.3) * h * 1.2 - h * 0.1, l = h * (0.25 + r(i + 0.6) * 0.45), k = r(i + 0.8); c.strokeStyle = k < 0.36 ? 'rgba(120,84,40,.34)' : k < 0.72 ? 'rgba(255,255,255,.75)' : 'rgba(196,160,96,.5)'; c.lineWidth = 2 + r(i + 0.1) * 3.4; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(a + (r(i + 0.4) - 0.5) * 10, b + l / 2, a + (r(i + 0.5) - 0.5) * 16, b + l); c.stroke(); } }
 
 let tex = null;
 export function atlas() {
