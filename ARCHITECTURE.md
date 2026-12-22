@@ -47,6 +47,7 @@ Single-player, offline, three.js + plain JavaScript modules, bundled by esbuild 
 | --- | --- |
 | `G.builder` | `has(id) job why(id) order(id)`; list in `systems/builder.js` (`BUILDS`) |
 | `G.land` | sky, light, ground, trees, weather, wood, cove. `G.land.glide()` season-morning camera glide |
+| `G.evenings` | Fig's night market on dry summer evenings: `isMarket()`, `market()`, `song()`; festivals at home from year 3: `canHost()`, `host()` |
 | `G.buildings` | outside looks: `refresh()`, `prop(id)→Object3D` (bunting, lantern, stall, crate, cake, rowboat, snowbear, table, rug, paperboat, giftbox, telescope, keepsakes by plot id), `setFestival(id|null)`, `gardenGate(open)`, `houseStyle({wall,roof,door})` |
 | `G.house` | `give(furnitureId,n)`, `catalogue(opts)`, `seats(kind)→[{x,z,face,loc,pose,y}]`, `bedSpot(who)`, `has(furnitureId)`, `cosiness()`, `placeMode(on)`, `FURN` data |
 | `G.uses` | registry: `G.uses.stove = {icon, label, when?, act(G, piece)}`. The house makes a spot for every placed piece whose data has `use: 'stove'`. Known uses: `stove bowl teapot oven jampot cheesecrock mill mirror wardrobe bed sofa fridge radio bookshelf telescope arcade craft bath instrument homebook hearth` |
