@@ -95,9 +95,19 @@ export class Game {
   }
   // ---------- frames
   resize() { this.quality.apply(); const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = 42; this.camera.updateProjectionMatrix(); }
+  /** On the frozen pond the bears glide: slow to start, slow to stop, and a soft bump at the fishing hole. */
+  _skate(P, m, dt) {
+    const L = this.land, out = this.world.loc === 'out' && L?.frozen, on = (a) => out && a.loc === 'out' && L.surface(a.pos.x, a.pos.z) === 'ice';
+    for (const a of [P, this.partner]) { const go = on(a) && a.vel > 0.9; if (go && !a.anim) { a.keepAnim = true; a.play('skate'); } else if (a.anim === 'skate' && (!on(a) || a.vel < 0.45)) { a.keepAnim = false; a.idle(); } else if (a.keepAnim && a.anim !== 'skate') a.keepAnim = false; }
+    if (!on(P) || this.locked || P.path || (P.anim && P.anim !== 'skate')) { this._sl = null; return false; }
+    const s = (this._sl ??= { x: Math.sin(P.heading) * P.vel, z: Math.cos(P.heading) * P.vel, n: 0 }), l = Math.hypot(m.x, m.z) || 1, top = m.mag > 0 ? 2 + m.mag * 5.2 : 0, k = 1 - Math.exp(-dt * (m.mag > 0 ? 2.1 : 0.85));
+    s.x += ((m.x / l) * top - s.x) * k; s.z += ((m.z / l) * top - s.z) * k; const v = Math.hypot(s.x, s.z); if (v < 0.15 && !(m.mag > 0)) { s.x = s.z = 0; return true; }
+    P.steer(s.x, s.z, dt); if (!P.vel && v > 0.5) { s.x *= -0.4; s.z *= -0.4; if (v > 2.5) this.audio.sfx('boop', { vol: 0.5 }); }
+    s.n += v * dt; if (s.n > 14) { s.n = 0; this.stat('skated'); this.ui.tip('skate', 'Whee! Ice is slippery. Let go early and glide.'); } return true;
+  }
   tick(dt) {
     U.uTime.value += dt; this.input.tick(); this.sched.tick(dt); this.time.tick(dt); const P = this.player, m = this.input.move;
-    if (m.mag > 0 && !this.locked) { if (P.path) P.stop(); const s = (m.mag > 0.82 ? 6 : 1.2 + m.mag * 3.6) * (this.speedMul || 1); P.steer(m.x / (Math.hypot(m.x, m.z) || 1) * s, m.z / (Math.hypot(m.x, m.z) || 1) * s, dt); }
+    if (this._skate(P, m, dt)) { /* gliding on the pond */ } else if (m.mag > 0 && !this.locked) { if (P.path) P.stop(); const s = (m.mag > 0.82 ? 6 : 1.2 + m.mag * 3.6) * (this.speedMul || 1); P.steer(m.x / (Math.hypot(m.x, m.z) || 1) * s, m.z / (Math.hypot(m.x, m.z) || 1) * s, dt); }
     for (const f of Object.values(this.features)) try { f.update?.(this, dt); } catch (e) { if (!(f._err = (f._err || 0) + 1) || f._err < 4) console.error(`[update ${f.id}]`, e); }
     for (const a of this.actors) a.tick(dt); this.world.tick(dt); this.cam.tick(dt); this.ui.frame(); this.audio.tick(dt); U.uBear.value.set(P.pos.x, P.pos.y, P.pos.z, 0.9);
     this.state.played += dt; this._saveT += dt; if (this._saveT > 10 && this.state.started) { this._write(); }

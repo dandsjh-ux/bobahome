@@ -8,6 +8,12 @@ const DRESS = new Set(['key']);
 export const canSell = (k) => item(k).sell > 0 && !DRESS.has(cat(k)) && !hasTag(k, 'key');
 
 export const SHOPDATA = {
+  market: {
+    name: 'Night market', keeper: 'fig', acc: '#8A5AA8', acc2: '#4B3672', tint: '#F1E6F6', deco: 'stars', emblem: 'lantern',
+    buys: (k) => ['dish', 'food', 'fruit', 'fish'].includes(cat(k)) || any(k, 'sweet'), buysText: 'The market buys anything good to eat, especially on a stick.',
+    hello: { any: ['Step up, step up! Supper on a stick!', 'Everything tastes better after dark.', 'Mind the moths. They were here first.', 'A lantern for the lady? A lantern for the gentleman?', 'I also take applause.'], summer: ['Warm night, cold ice. Perfect harmony!'], evening: ['The night is young! I am nearly as young!'] },
+    bought: ['Magnificent choice!', 'The crowd goes wild!', 'Bravo! Enjoy it under the stars.'], sold: ['Sold! Take a bow!', 'It will be gone in one song.'], away: 'Back after this song!',
+  },
   bakery: {
     acc: '#C4607A', acc2: '#93405A', tint: '#FBE6E3', deco: 'gingham', emblem: 'bun',
     buys: (k) => isDish(k) || any(k, 'fruit', 'grain', 'egg', 'dairy', 'milk', 'honey', 'baking', 'bread'), buysText: 'Marla buys dishes, fruit, grain, eggs, milk and honey.',

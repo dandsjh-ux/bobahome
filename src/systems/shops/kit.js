@@ -60,7 +60,7 @@ export function colourOf(c) { if (!c) return '#c98f4e'; if (typeof c === 'object
 // ------------------------------------------------------------ the window
 /** Open a shop front. tabs: [{id, label, pic (svg), render(body, win)}]. Adds win.say(text), win.purse(). */
 export function shopWindow(G, id, { tabs, tab, greet, onClose, title, who }) {
-  useCSS(); const D = SHOPDATA[id], S = shop(id), P = PEOPLE[who || S.keeper], st = G.state.shops, n = (st.hello[id] = (st.hello[id] || 0) + 1);
+  useCSS(); const D = SHOPDATA[id], S = shop(id) || D, P = PEOPLE[who || S.keeper], st = G.state.shops, n = (st.hello[id] = (st.hello[id] || 0) + 1);
   const away = G.people?.atWork && G.people.atWork(S.keeper) === false && id !== 'home';
   const win = G.ui.window({ title: title || S.name, tabs: tabs.map((t) => ({ ...t, icon: null, render: (b, w) => { ready(w); t.render(b, w); } })), tab: tabs.some((t) => t.id === tab) ? tab : undefined, width: 1140, cls: 'shopwin deco-' + D.deco, onClose: () => { G.save(true); onClose?.(); } });
   function ready(w) {

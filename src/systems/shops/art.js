@@ -2,6 +2,7 @@
 const K = '#5A3B2E';
 const S = (inner, w = 64, h = 64) => `<svg class="ic" viewBox="0 0 ${w} ${h}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const EMBLEMS = {
+  lantern: '<path d="M32 6v8" stroke-width="3"/><rect x="22" y="13" width="20" height="6" rx="3" fill="#7D5A45"/><ellipse cx="32" cy="33" rx="18" ry="15" fill="#F4B740"/><path d="M24 20c-4 8-4 18 0 26M40 20c4 8 4 18 0 26M32 18v30"/><rect x="24" y="46" width="16" height="5" rx="2.5" fill="#7D5A45"/><path d="M32 51v8" stroke="#D9486E" stroke-width="4"/>',
   bun: '<path d="M8 40c0-16 11-25 24-25s24 9 24 25c0 6-4 9-9 9H17c-5 0-9-3-9-9Z" fill="#E9A95B"/><path d="M14 32c2-9 9-14 18-14s16 5 18 14c-6-4-10 3-14 0s-7 4-11 0-7 2-11 0Z" fill="#fff"/><circle cx="32" cy="15" r="4.5" fill="#D9486E"/>',
   mallet: '<path d="M29 30h7l2 26h-11Z" fill="#D9AB74"/><rect x="12" y="10" width="40" height="21" rx="7" fill="#B98350"/><path d="M20 10v21M44 10v21"/>',
   sprout: '<path d="M32 54V31" stroke-width="4"/><path d="M32 33C31 19 20 13 9 14c0 13 9 20 23 19Z" fill="#7CC267"/><path d="M32 29c1-10 9-16 23-15 0 11-9 18-23 15Z" fill="#9BD67F"/><path d="M14 55c4-8 32-8 36 0Z" fill="#9A6A44"/>',

@@ -24,7 +24,7 @@ export class Time {
   get hour() { return (this.min / 60) % 24; }
   get isNight() { const h = this.min / 60; return h >= 20.5 || h < 5.5; }
   /** 0 = broad day, 1 = full night, changing smoothly at dusk and dawn. */
-  get dark() { const h = this.min / 60, set = [19.5, 21, 18.5, 17.5][this.season]; if (h < 7) return clamp(1 - (h - 5.4) / 1.4); if (h > 27.5) return clamp(1 - (h - 28.5) / 1.4); return clamp((h - set) / 2); }
+  get dark() { const h = this.min / 60, set = [19.5, 20, 18.5, 17.5][this.season]; if (h < 7) return clamp(1 - (h - 5.4) / 1.4); if (h > 27.5) return clamp(1 - (h - 28.5) / 1.4); return clamp((h - set) / 2); }
   get weather() { return this.weatherOn(this.day); }
   get wet() { const w = this.weather; return w === 'rain' || w === 'storm'; }
   weatherOn(day) {

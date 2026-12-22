@@ -14,6 +14,8 @@ const SEA = [
   { g: '#eaf2fb', g2: '#dbe7f5', far: '#cfdcee', leaf: ['#5f8f78', '#6f9c86', '#57866f', '#7aa892'], bush: '#79a08f' },
 ];
 const HOUSES = [[-17.5, -9.5, 0.75, 1.15, '#f6dfb8', '#d9694a'], [-10.5, -14.5, 0.4, 1.2, '#f3c9b2', '#6b8fb3'], [0.4, -17, 0, 1.3, '#fbeccb', '#c9553f'], [11, -14.8, -0.4, 1.15, '#cfe2c4', '#b0713f'], [18, -9.5, -0.8, 1.2, '#f6d3dc', '#7d6aa8']];
+/** When a festival is held in the bears' own garden: their cottage, barn and coop stand behind, not the village. */
+export const AT_HOME = { on: false }, OURS = [[-14, -11.5, 0.55, 0.95, '#c9553f', '#7d5a45'], [0.4, -13.2, 0, 1.45, '#fbeccb', '#8a6bb0'], [14.5, -12, -0.5, 0.85, '#f6dfb8', '#5FA55A']];
 function skyDome(tod, clouds) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), S = SKY[tod] || SKY.day, gr = g.createLinearGradient(0, 0, 0, 290); gr.addColorStop(0, S[0]); gr.addColorStop(0.62, S[1]); gr.addColorStop(1, S[2]); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
   const r = rng(5); if (clouds) for (let i = 0; i < 13; i++) { const x = i * 80 + r() * 40, y = 118 + r() * 95, s = 0.6 + r() * 0.8; g.fillStyle = tod === 'dusk' ? 'rgba(255,205,190,.55)' : tod === 'night' ? 'rgba(130,145,205,.28)' : 'rgba(255,255,255,.86)'; for (const [dx, dy, q] of [[0, 0, 20], [22, -9, 25], [48, -2, 21], [66, 5, 13], [-16, 6, 12]]) for (const o of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx * s + o, y + dy * s, q * s, q * s * 0.72, 0, 0, 7); g.fill(); } }
@@ -52,7 +54,7 @@ export function pole(k, x, z, h = 3.2, col = '#d9ab74') { k.cyl(0.06, 0.08, h, {
  * Returns {ground, lampGlow…} and adds everything to st.group.
  */
 export function village(st, o = {}) {
-  const { season, tod, group } = st, r = rng(o.seed ?? 11 + season), S = SEA[season], dark = tod === 'night' || tod === 'dusk';
+  const { season, tod, group } = st, r = rng(o.seed ?? 11 + season), S = SEA[season], dark = tod === 'night' || tod === 'dusk', HS = AT_HOME.on ? OURS : HOUSES;
   group.add(skyDome(o.sky || (tod === 'winter' ? 'winter' : tod), true)); if (tod === 'night') group.add(starField()); if (o.moon) { const m = moon(o.moonSize || 13); m.position.set(...(o.moon === true ? [-26, 34, -88] : o.moon)); group.add(m); st.moon = m; }
   // ground
   const R = 76, g = new THREE.PlaneGeometry(R * 2, R * 2, 84, 84).rotateX(-Math.PI / 2), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color(S.g), b = new THREE.Color(S.g2), f = new THREE.Color(S.far), c = new THREE.Color(); if (dark && season !== 3) { const blue = new THREE.Color('#5a6bb0'), q = tod === 'night' ? 0.42 : 0.2; for (const z of [a, b, f]) z.lerp(blue, q); } if (dark && season !== 3) { const blue = new THREE.Color('#5a6bb0'), q = tod === 'night' ? 0.42 : 0.2; for (const z of [a, b, f]) z.lerp(blue, q); }
@@ -60,9 +62,9 @@ export function village(st, o = {}) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const ground = new THREE.Mesh(g, MAT.paint); ground.receiveShadow = true; group.add(ground);
   // trees, bushes, houses
   const k = new Kit(), w = new Kit(), cloth = new Kit(), lamps = new Kit(); const H = (x, z) => { const d = Math.hypot(x, z), an = Math.atan2(z, x); return smooth((d - 15) / 34) * (5 + 3 * Math.sin(an * 5 + 1) + 2 * Math.sin(an * 9)); };
-  if (o.trees !== false) for (let i = 0; i < 22; i++) { const an = -Math.PI * (0.02 + 0.96 * (i / 21)) + r() * 0.08, near = o.houses === false || !HOUSES.some((q) => Math.abs(Math.atan2(q[1], q[0] / 1.15) - an) < 0.17), d = near ? 13 + r() * 5 : 22 + r() * 5, x = Math.cos(an) * d * 1.15, z = Math.sin(an) * d; k.at({ y: H(x, z) - 0.05 }, () => tree(k, x, z, 1.15 + r() * 0.8, season, r)); }
+  if (o.trees !== false) for (let i = 0; i < 22; i++) { const an = -Math.PI * (0.02 + 0.96 * (i / 21)) + r() * 0.08, near = o.houses === false || !HS.some((q) => Math.abs(Math.atan2(q[1], q[0] / 1.15) - an) < 0.17), d = near ? 13 + r() * 5 : 22 + r() * 5, x = Math.cos(an) * d * 1.15, z = Math.sin(an) * d; k.at({ y: H(x, z) - 0.05 }, () => tree(k, x, z, 1.15 + r() * 0.8, season, r)); }
   for (let i = 0; i < 16; i++) { const an = -Math.PI * (i / 15) + r() * 0.2, d = 10.2 + r() * 2.4, x = Math.cos(an) * d * 1.2, z = Math.sin(an) * d; k.blob(0.45 + r() * 0.35, { x, y: -0.06, z, detail: 1, seed: r() * 9, color: r() < 0.3 ? S.leaf[i % 4] : S.bush, noise: 0.02 }); }
-  if (o.houses !== false) HOUSES.forEach(([x, z, ry, s, c1, c2]) => k.at({ y: H(x, z) - 0.2 }, () => w.at({ y: H(x, z) - 0.2 }, () => house(k, w, x, z, ry, s, c1, c2))));
+  if (o.houses !== false) HS.forEach(([x, z, ry, s, c1, c2]) => k.at({ y: H(x, z) - 0.2 }, () => w.at({ y: H(x, z) - 0.2 }, () => house(k, w, x, z, ry, s, c1, c2))));
   // bunting on poles across the back
   const cols = o.bunt || ['#D9486E', '#F4B740', '#7CBFE0', '#5FA55A', '#fff3dc']; if (o.bunt !== null) { const P = [[-9.5, -3.5], [-6.2, -7.2], [-1.8, -8.8], [2.8, -8.8], [7, -7], [10, -3.2]]; P.forEach(([x, z]) => pole(k, x, z)); for (let i = 0; i < P.length - 1; i++) bunting(cloth, [P[i][0], 3.15, P[i][1]], [P[i + 1][0], 3.15, P[i + 1][1]], cols, { lamps: o.lamps || dark ? lamps : null }); if (dark || o.lamps) P.forEach(([x, z]) => { const h = halo('#ffbf66', 2.6, dark ? 0.75 : 0.25); h.position.set(x, 3, z); group.add(h); }); }
   group.add(k.mesh(MAT.paint)); if (w.parts.length) group.add(w.mesh(MAT.glow, { cast: false })); if (cloth.parts.length) group.add(cloth.mesh(MAT.paint2, { cast: false })); if (lamps.parts.length) group.add(lamps.mesh(MAT.glow, { cast: false }));

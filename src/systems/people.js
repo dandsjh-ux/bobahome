@@ -36,10 +36,15 @@ export default {
   actor(id) { const p = PEOPLE[id]; if (!p) return null; if (this.a[id]) return this.a[id]; const G = this.G, a = new Actor(G, { id, name: p.first, kind: p.animal, voice: p.voice, colour: p.colour, x: 132, z: 40, loc: 'out', speed: { pim: 4.4, maple: 4.2, tansy: 1.1, clementine: 1.6 }[id] || 2.4 }); a.hidden = true; a.person = id; this.a[id] = a; const w = this.where(id); this._put(a, w); return a; },
   seg() { const h = this.G.time.min / 60; return h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 2 : h < 21.5 ? 3 : 4; },
   where(id) {
-    const G = this.G, g = this.seg(), dos = G.time.dayOfSeason, u = this.s.guest; if (u?.id === id && u.d === G.time.day && G.time.min >= 300 && G.time.min < 540) return u.spot; if (g === 4) return null; if (id === 'tansy' && G.time.day === 1 && !G.state.story?.done?.arrive && G.time.min > 1080) return null; if (G.festivals?.today?.() && G.time.min >= 600 && G.time.min < 1140) { const i = IDS.indexOf(id); return ring(i * 30 + 15, 7.6 + (i % 2), i % 3 ? undefined : 'happy'); }
+    const G = this.G, g = this.seg(), dos = G.time.dayOfSeason, u = this.s.guest; if (u?.id === id && u.d === G.time.day && G.time.min >= 300 && G.time.min < 540) return u.spot; if (G.evenings?.isMarket?.()) { const m = this._market(id); if (m) return m; } if (g === 4) return null; if (id === 'tansy' && G.time.day === 1 && !G.state.story?.done?.arrive && G.time.min > 1080) return null; if (G.festivals?.today?.() && G.time.min >= 600 && G.time.min < 1140) { const i = IDS.indexOf(id); return ring(i * 30 + 15, 7.6 + (i % 2), i % 3 ? undefined : 'happy'); }
     if (this.s.visitor?.id === id && this.s.visitor.d === G.time.day && G.time.min >= 840 && G.time.min < 1020) { const v = VISIT[this.s.visitor.at]; return { ...v, home: true }; }
     if (['fig', 'pim'].includes(id) && dos % 7 === 5 && g === 3) return id === 'fig' ? at(133.2, 24.4, -1, 'eat') : DAY.pim[3]; const w = DAY[id][g]; if (!w) return null;
     if (G.time.wet && w.tag !== 'shop' && !['nori', 'clementine', 'fig', 'tansy'].includes(id) && g < 3) return DAY[id].find((q) => q?.tag === 'shop'); if (id === 'alder' && g === 2 && dos % 3 === 0) return at(WOOD_CLEARING.x + 3, WOOD_CLEARING.z + 3, -2, 'sit', 'wood'); return w;
+  },
+  /** Who comes to the night market: Fig always, and five others who change from night to night. */
+  _market(id) {
+    if (id === 'fig') return at(BANDSTAND.x, BANDSTAND.z + 3.7, 0, 'dance'); const d = this.G.time.day, who = IDS.filter((q) => q !== 'fig' && (this.s.guest?.id !== q)), i = [0, 1, 2, 3, 4].findIndex((k) => who[(d * 3 + k * 2) % who.length] === id); if (i < 0) return null;
+    const [x, z, f, an] = [[3.4, 7.6, -2.4, 'happy'], [-3.8, 7.4, 2.5, 'happy'], [6.6, 4.6, -2, 'eat'], [-6.4, 5, 2, 'eat'], [5.2, 9.4, -2.7, 'sit']][i]; return at(BANDSTAND.x + x, BANDSTAND.z + z, f, an, 'market');
   },
   _put(a, w) { if (!w) { a.hidden = true; a.wh = null; return; } a.hidden = false; a.wh = w; const loc = w.loc || 'out', f = this.G.world.gridOf(loc).nearestFree(w.x, w.z, 3) || w; a.place(f.x, f.z, w.face, loc); a.idle(); if (w.anim) a.play(w.anim); },
   /** Send everyone to their stop: walking if someone could see, otherwise simply there. */

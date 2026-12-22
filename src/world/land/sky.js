@@ -19,7 +19,7 @@ const NIGHT = [set('#16275c', '#3b5698', '#b4c8ff', 1.12, '#6f8be0', '#4a5f9e', 
 const GREY = set('#8fa3b4', '#c3ced6', '#e6edf2', 1.0, '#d3dfe8', '#aab4a8', 1.72), STORM = set('#5d6c86', '#8f9fb2', '#c6d2e4', 0.8, '#aebccf', '#87928c', 1.6), SNOWY = set('#a9b9d2', '#dde6f0', '#eef3fb', 1.05, '#dfe8f6', '#cfd9ea', 1.8), MIST = set('#b9c9d8', '#dfe7ec', '#f4f1ea', 1.0, '#e2e9ef', '#c8cfd0', 1.72), HAZE = set('#9cc6dc', '#ffe6bb', '#ffe2a6', 2.35, '#fbeed2', '#d9c287', 1.66);
 /** What each kind of weather does: [paint, how much, shadow strength, clouds, fog start, fog end, wind] */
 const WX = { sun: [null, 0, 1, 0.42, 46, 172, 0.28], breeze: [null, 0, 0.95, 0.75, 46, 172, 0.95], haze: [HAZE, 0.62, 0.72, 0.15, 20, 122, 0.12], rain: [GREY, 0.8, 0.22, 1, 24, 112, 0.5], storm: [STORM, 0.88, 0.14, 1, 20, 96, 1], snow: [SNOWY, 0.76, 0.3, 0.95, 20, 92, 0.34], fog: [MIST, 0.82, 0.2, 0.9, 7, 52, 0.08] };
-const SUNSET = [19.5, 21, 18.5, 17.5];
+const SUNSET = [19.5, 20, 18.5, 17.5];
 const cur = set('#fff', '#fff', '#fff', 1, '#fff', '#fff', 1), tmp = set('#fff', '#fff', '#fff', 1, '#fff', '#fff', 1);
 const mixIn = (a, b, t) => { if (t <= 0) return; for (const k of ['top', 'hor', 'sun', 'sky', 'gnd']) a[k].lerp(b[k], t); a.sunI = lerp(a.sunI, b.sunI, t); a.hemi = lerp(a.hemi, b.hemi, t); };
 const copy = (a, b) => { for (const k of ['top', 'hor', 'sun', 'sky', 'gnd']) a[k].copy(b[k]); a.sunI = b.sunI; a.hemi = b.hemi; };
