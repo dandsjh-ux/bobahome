@@ -1,7 +1,8 @@
 // Keeps the whole game on the device, so it opens with no internet. Written by tools/build.mjs.
 const CACHE = 'bobahome-c51afc2c4e';
-const FILES = ['./', './index.html', './build/game.js', './build/style.css', './fonts/baloo2.woff2', './fonts/nunito.woff2', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+const NEED = ['./', './index.html', './build/game.js', './build/style.css'], NICE = ['./fonts/baloo2.woff2', './fonts/nunito.woff2', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const fresh = (f) => new Request(f, { cache: 'reload' });
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.all([c.addAll(NEED.map(fresh)), ...NICE.map((f) => c.add(fresh(f)).catch(() => {}))])).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('bobahome-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
