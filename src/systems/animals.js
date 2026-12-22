@@ -1,5 +1,5 @@
 // Farm animals, bees, ponies and pets. Data in animals/data.js, bodies in animals/herd.js, touch care in animals/care.js.
-import css from './animals/animals.css';
+
 import { addCSS, clamp, listText, plural } from '../core/util.js';
 import { item } from '../data/items.js';
 import { plotAt } from '../world/layout.js';
@@ -12,7 +12,7 @@ import { care } from './animals/care.js';
 import { openShop } from './animals/shop.js';
 import { openList, openHome } from './animals/list.js';
 import { Riding } from './animals/ride.js';
-import { Pets } from './animals/pets.js';
+
 
 const DRY = (w) => !['rain', 'storm', 'snow'].includes(w);
 export default {
