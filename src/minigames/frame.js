@@ -112,7 +112,7 @@ export class Stage {
     for (const n of ['3', '2', '1']) { this.banner(n, { dur: 0.75, size: 170, col: { 3: '#F79AC0', 2: '#FFD65C', 1: '#8CD07C' }[n] }); this.sfx('tick', { rate: 1 }); await this.clockWait(0.72); }
     this.banner('Go!', { dur: 0.8, size: 170 }); this.sfx('bell'); this.state = 'run'; this.over = false; this.game.start?.();
     const how = await new Promise((r) => (this._end = r)); this.quiet(); this._end = null; if (how === 'quit') { this.state = 'done'; return { quit: true }; } if (how === 'again') { this.closeCard(); this.paused = false; await this.reset(); return this.playOnce(); }
-    this.hud.style.display = 'none'; this.state = 'done'; const { def } = this, score = Math.max(this.score, def.min || 0), [s2, s3] = def.stars; const stars = score >= s3 ? 3 : score >= s2 ? 2 : 1; return { score, stars, combo: this.bestCombo };
+    this.hud.style.display = 'none'; this.state = 'done'; const { def } = this, score = Math.round(Math.max(this.score, def.min || 0)), [s2, s3] = def.stars; const stars = score >= s3 ? 3 : score >= s2 ? 2 : 1; return { score, stars, combo: this.bestCombo };
   }
   async reset() { this.game?.dispose?.(); this.sched = new Sched(); this.parts.length = 0; this.pops.length = 0; this.left = this.time; this._bg = null; this.game = await this.def.create(this); }
   clockWait(s) { return new Promise((r) => (this.waits ??= new Set()).add({ s, r })); }
