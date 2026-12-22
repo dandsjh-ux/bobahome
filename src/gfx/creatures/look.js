@@ -1,7 +1,7 @@
 // Everything the mirror can change, as plain data (no three.js here, so menus can import it cheaply).
 /** 24 mixed palettes: [id, name, main, belly, tip] */
 export const PALETTES = [
-  ['honey', 'Honey', '#cf9048', '#f7e0b4', '#8a5630'], ['bun', 'Cream bun', '#fbebcd', '#fffaf0', '#7d5140'], ['cocoa', 'Cocoa', '#8a5a3e', '#e2bf96', '#4e3024'], ['toffee', 'Toffee', '#b9713a', '#f3d3a0', '#6e3f22'],
+  ['honey', 'Honey', '#dda25c', '#f7e0b4', '#8a5630'], ['bun', 'Cream bun', '#fbebcd', '#fffaf0', '#7d5140'], ['cocoa', 'Cocoa', '#8a5a3e', '#e2bf96', '#4e3024'], ['toffee', 'Toffee', '#b9713a', '#f3d3a0', '#6e3f22'],
   ['oat', 'Oatmeal', '#d9c09a', '#f8eeda', '#a07c56'], ['snow', 'Snowdrop', '#f6f5f2', '#ffffff', '#a9b4c4'], ['smoke', 'Smoke', '#9298a4', '#dfe2e8', '#565c6c'], ['ink', 'Blackberry', '#4b4358', '#b9a9cf', '#2c2638'],
   ['ginger', 'Ginger', '#e0813a', '#fbdcae', '#a1471f'], ['rose', 'Rose', '#eba7a6', '#fde6de', '#b9606e'], ['plum', 'Plum', '#93678f', '#e6cce0', '#5b3a5e'], ['lilac', 'Lilac', '#b9a4d8', '#efe6fa', '#7a62a6'],
   ['sky', 'Sky', '#93bfdc', '#e6f3fb', '#4f7fa8'], ['mint', 'Mint', '#9fd0b2', '#ecf8ec', '#4f9076'], ['moss', 'Moss', '#8f9e5a', '#e2e4b8', '#55632f'], ['lemon', 'Lemon curd', '#f0cf62', '#fdf3c8', '#c08a2a'],

@@ -162,8 +162,8 @@ void main() {
   float bl = uBlushOn * exp(-dot((vec3(abs(vB.x), vB.yz) - uBlush.xyz) * vec3(1., 1.25, 1.), (vec3(abs(vB.x), vB.yz) - uBlush.xyz) * vec3(1., 1.25, 1.)) / (uBlush.w * uBlush.w)); c = mix(c, uBlushCol, bl * .62 * step(0., vB.z));
   float sk = max(cut(vA.x, .5), uSkin); vec3 skin = mix(c, uCol[4], cut(vA.x, .5));
   // roots dark and warm, tips light
-  vec3 root = c * mix(vec3(1.), c * .55 + vec3(.2, .13, .11), .85 * far), tip = c + (1. - c) * .16 * far; float tt = uLayers > 0. ? t : clamp(.35 + h * .75, 0., 1.);
-  vec3 f = mix(root, tip, smoothstep(0., .95, tt)); f *= mix(1., .86 + .2 * s.g + .1 * s.a, .4 + .6 * far); f *= mix(1., mix(.62, 1.06, smoothstep(.0, .75, tt)) , far);
+  float pale = smoothstep(.45, .9, min(c.g, c.r)); vec3 root = c * mix(vec3(1.), c * .55 + vec3(.2, .13, .11), (.85 - .5 * pale) * far), tip = c + (1. - c) * .16 * far; float tt = uLayers > 0. ? t : clamp(.35 + h * .75, 0., 1.);
+  vec3 f = mix(root, tip, smoothstep(0., .95, tt)); f *= mix(1., .86 + .2 * s.g + .1 * s.a, .4 + .6 * far); f *= mix(1., mix(mix(.62, .84, pale), 1.06, smoothstep(.0, .75, tt)), far);
   c = mix(f, skin, sk); float ao = mix(.42, 1., vA.z); c *= ao;
   float wet = uWetB * (1. - sk * .5); c *= 1. - .34 * wet;
   float sn = uSnowB * smoothstep(.25, .8, vK.x) * smoothstep(.1, .55, s.a * .5 + .5 * h) ; c = mix(c, vec3(.93, .96, 1.), sn * .85);
