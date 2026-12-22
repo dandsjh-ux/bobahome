@@ -14,3 +14,5 @@ async function go() {
   window.__step = async (s = 1, dt = 1 / 30) => { G.manual = true; for (let t = 0; t < s - 1e-6; t += dt) { G.tick(dt); for (let i = 0; i < 4; i++) await null; } G.render(); };
 }
 go().catch((e) => { console.error(e); const b = document.getElementById('boot'); if (b) b.textContent = 'Something went wrong while waking the bears. Please reload the page.'; });
+// Installed or opened from a website: keep a copy on the device so it works with no internet. From a file on disk nothing is needed.
+if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !q.has('fresh')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('offline copy not possible', e)));
