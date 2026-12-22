@@ -78,7 +78,7 @@ export function makeGround() {
     // painted shade under trees and hedges
     g*=1.-.40*m2.g*(1.-.35*uSnow);
     // rain darkens, puddles shine
-    float pud=smoothstep(.60,.72,far2.g+wig*.15)*max(eOn,cOn)*uWet; g*=1.-.20*uWet; g=mix(g,mix(uSkyH,uSkyT,.35)*(uAmb+.25*uSunC)*.95+.04*sin(uTime*3.+p.x*9.)*uRain,pud*.62);
+    float pud=smoothstep(.66,.90,far2.g+wig*.22)*max(eOn,cOn)*uWet; g*=1.-.20*uWet; g=mix(g,mix(uSkyH,uSkyT,.35)*(uAmb+.25*uSunC)*.95,pud*.5);
     // snow settles in drifts: thin on trodden paths, deep on lawns
     float trod=max(eOn,cOn)*.62+bed*.2; float sn=smoothstep(0.,.28,uSnow*1.42-trod*.72-(1.-far2.g)*.34-dB.r*.2-.05-m2.g*.12+max(0.,normalize(vWN).y-.9)*.3); vec3 sc=mix(vec3(.86,.91,.985),vec3(.985,.99,1.),smoothstep(.36,.62,far2.g+dab*.18)); sc=mix(sc,g*.42+vec3(.46,.48,.53),min(trod*1.15,1.)*.75); sc*=1.-.16*m2.g; float gl=step(.985,fract(dC.r*31.+dA.g*17.))*close; sc+=gl*.12*(.5+.5*sin(uTime*2.+dA.g*90.))*uDay; float sOff=bed>.5&&vWP.y<-.16?0.:1.; g=mix(g,sc,sn*sOff*(1.-smoothstep(-.12,-.02,-wash)*step(70.,p.y)*0.)*(p.y>76.?smoothstep(.1,.6,wash):1.));
     // slow cloud shadows, and northern lights falling on the snow
