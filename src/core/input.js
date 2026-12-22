@@ -7,7 +7,7 @@ export class Input {
     const c = G.renderer.domElement;
     c.addEventListener('pointerdown', (e) => this.down(e)); addEventListener('pointermove', (e) => this.onMove(e)); addEventListener('pointerup', (e) => this.up(e)); addEventListener('pointercancel', (e) => this.up(e, true));
     c.addEventListener('wheel', (e) => { G.cam.zoom(e.deltaY * 0.006); this.poke(); }, { passive: true }); addEventListener('contextmenu', (e) => e.preventDefault());
-    for (const t of ['gesturestart', 'touchmove']) document.addEventListener(t, (e) => { if (!e.target.closest?.('.body,input')) e.preventDefault(); }, { passive: false });
+    for (const t of ['gesturestart', 'touchmove']) document.addEventListener(t, (e) => { if (e.cancelable && !e.target.closest?.('.body,input')) e.preventDefault(); }, { passive: false });
     addEventListener('keydown', (e) => { if (e.target.matches?.('input,textarea')) return; if (e.repeat) return; this.poke(); this.keys.add(e.code); this.key(e); }); addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); });
   }
   poke() { this.last = performance.now(); }
@@ -27,7 +27,8 @@ export class Input {
     const o = { x0: p.x, y0: p.y, x: p.x, y: p.y, t: performance.now(), type: p.type, button: e.button, moved: false, own: null };
     if (G.locked) { G.ui.advance(); return; }
     const stickOK = p.type !== 'mouse' && this.stickId === null && !this.noStick;
-    if (stickOK && this.inStickZone(p.x, p.y)) { this._startStick(e.pointerId, p); o.own = 'stick'; this.pts.set(e.pointerId, o); return; }
+    if (stickOK && this.inStickZone(p.x, p.y) && !this.captures.some((h) => h.overStick?.(p))) { // a job right beside the bear beats the walking stick
+      this._startStick(e.pointerId, p); o.own = 'stick'; this.pts.set(e.pointerId, o); return; }
     for (const h of this.captures) if (h.down?.(p)) { o.own = h; this.pts.set(e.pointerId, o); return; }
     this.pts.set(e.pointerId, o);
     const free = [...this.pts.values()].filter((q) => !q.own); if (free.length === 2) { this.pinch = Math.hypot(free[0].x - free[1].x, free[0].y - free[1].y); free.forEach((q) => (q.moved = true)); }

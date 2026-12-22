@@ -14,7 +14,7 @@ export class Actor {
   place(x, z, face, loc) { this.pos.x = x; this.pos.z = z; if (face !== undefined) this.heading = face; if (loc) this.loc = loc; this.stop(); this.settle(); return this; }
   get grid() { return this.G.world.gridOf(this.loc); }
   /** Direct steering, metres per second. */
-  steer(dx, dz, dt) { const s = Math.hypot(dx, dz); if (s < 0.01) { this.vel = 0; return; } this.heading = dampAng(this.heading, Math.atan2(dx, dz), 14, dt); const ok = this.grid.move(this.pos, dx * dt, dz * dt, this.radius); this.vel = ok ? s : 0; this._moved = true; }
+  steer(dx, dz, dt) { const s = Math.hypot(dx, dz); if (s < 0.01) { this.vel = 0; return; } this.heading = dampAng(this.heading, Math.atan2(dx, dz), 14, dt); const ok = this.grid.move(this.pos, dx * dt, dz * dt, this.radius) || this.grid.slip?.(this.pos, dx * dt, dz * dt, this.radius); this.vel = ok ? s : 0; this._moved = true; }
   /** Walk there round obstacles. Promise → true if arrived, false if interrupted or no way. */
   walkTo(x, z, { near = 0.12, speed, face, max } = {}) {
     this.stop(); const p = this.grid.path(this.pos.x, this.pos.z, x, z, max); if (!p) return Promise.resolve(false);

@@ -46,7 +46,7 @@ export default {
     G.world.addSpot({ id: 'gardengate', x: HOME.gardenGate.x, z: HOME.gardenGate.z, r: 2, h: 1, priority: 2, icon: () => (G.state.flags.brasskey ? 'brasskey' : 'lock'), label: () => (G.state.flags.brasskey ? 'Unlock the gate' : 'A locked gate'), when: () => !G.state.flags.gardenopen, act: async () => { if (!G.state.flags.brasskey) { G.audio.sfx('knock'); return G.player.say(rand.pick(['Locked. The key must be somewhere.', 'It needs a small brass key.'])); } G.state.flags.gardenopen = true; G.audio.sfx('gate'); G.player.play('point', { dur: 0.7 }); await G.buildings?.gardenGate?.(true); G.world.grid.unblock('gardengate'); G.save(true); } });
     this.spot = { x: 0, z: 0 }; G.world.addSpot({ id: 'farm', x: -99, z: -99, r: 1.75, h: 0.5, priority: -1, icon: () => this.here?.icon || 'paw', label: () => this.here?.label || '', when: () => !!this.here, act: () => this._actHere() }); this.spot = G.world.spots.get('farm');
     for (const id in this.s.keep) this._keepsake(id);
-    G.input.capture({ down: (p) => this._down(p), move: (p) => this._move(p), up: (p, c) => this._up(p, c), key: (e) => this._key(e) });
+    G.input.capture({ overStick: (p) => this._beside(p), down: (p) => this._down(p), move: (p) => this._move(p), up: (p, c) => this._up(p, c), key: (e) => this._key(e) });
     G.ui.addTab('bag', 'backpack', 'Backpack', () => this.openBag()); G.bus.on('key', (e) => { if (e.code === 'KeyB' || e.code === 'KeyI') this.openBag(); });
     G.bus.on('zone', () => this._ring()); G.bus.on('loc', () => { this.cancel(); this._ring(); }); G.bus.on('gain', () => this._ring()); G.bus.on('inv', () => this._ring()); G.bus.on('swap', () => this.cancel()); this._ring();
   },
@@ -148,6 +148,8 @@ export default {
   },
   // ------------------------------------------------------------ painting a job
   active() { const G = this.G; return this.tool !== 'paw' && G.world.loc === 'out' && G.world.zone === 'home' && !G.locked; },
+  /** A finger on a tile this tool can work, close to the bear: that is a job, even on the walking side of the screen. */
+  _beside(p) { if (!this.active() || !p.g) return false; const i = this._tileAt(p), q = this.G.player.pos; return i >= 0 && Math.hypot(p.g.x - q.x, p.g.z - q.z) < 3 && this.check(this.tool, i) === true; },
   _tileAt(p) { return p.g ? idx(p.g.x, p.g.z) : -1; },
   _down(p) { if (!this.active() || p.button === 2) return false; const i = this._tileAt(p); if (i < 0) return false; this.paint = { list: [], last: null, start: i, why: null, n: 0 }; this._stroke(p); return true; },
   _move(p) { if (this.paint) this._stroke(p); },

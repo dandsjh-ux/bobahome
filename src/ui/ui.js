@@ -1,7 +1,7 @@
 // The interface kit: speech bubbles, story windows, tips, toasts, windows, HUD. Everything is HTML over the 3D view.
 import * as THREE from 'three';
 import { el, esc, clamp } from '../core/util.js';
-import { icon } from './icons.js';
+import { hasIcon, icon } from './icons.js';
 import { item, itemName, qualityOf, sellPrice } from '../data/items.js';
 import { PEOPLE } from '../data/people.js';
 export { icon };
@@ -86,7 +86,7 @@ export class UI {
     x = clamp(x, bw, W - bw); y = clamp(y, bh, H - 20); b.px = x; b.py = y; b.w = bw * 2; b.h = bh; b.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
   /** A short picture emote over a head: heart, note, sleep, surprise, question, sparkle, sad */
-  emote(who, id, dur = 1.6) { return this.bubble(who, '', { kind: 'emote', html: `<span class="ico" style="display:block">${icon('em_' + id)}</span>`, dur }); }
+  emote(who, id, dur = 1.6) { return this.bubble(who, '', { kind: 'emote', html: `<span class="ico" style="display:block">${id[0] === '<' ? id : icon(hasIcon('em_' + id) ? 'em_' + id : id)}</span>`, dur }); }
   /** Speak lines one after another above a head, each waiting for a tap. lines: string | string[]. choices: [{id,text}] shown with the last line → resolves with the id. The clock holds. */
   async talk(who, lines, { choices, name, hold = true } = {}) {
     lines = Array.isArray(lines) ? lines : [lines]; const G = this.G, tok = 'talk' + Math.random();

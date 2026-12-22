@@ -51,6 +51,16 @@ export class Grid {
     if (Math.abs(dz) > 1e-5 && can(p.x, p.z + dz)) { p.z += dz; return true; }
     return false;
   }
+  /** Walking straight into something with a way round close by: step sideways towards the gap. Returns true if it moved. */
+  slip(p, dx, dz, r = 0.3, reach = 1.21) {
+    const s = Math.hypot(dx, dz); if (s < 1e-5) return false; const ux = dx / s, uz = dz / s, open = [true, true];
+    const ok = (x, z) => this.isFree(x, z) && this.isFree(x + r, z) && this.isFree(x - r, z) && this.isFree(x, z + r) && this.isFree(x, z - r);
+    for (let o = 0.15; o <= reach; o += 0.15) for (const k of [0, 1]) {
+      if (!open[k]) continue; const g = k ? 1 : -1, x = p.x - uz * g * o, z = p.z + ux * g * o; if (!ok(x, z)) { open[k] = false; continue; }
+      if (ok(x + ux * 0.45, z + uz * 0.45)) return this.move(p, -uz * g * s * 0.75, ux * g * s * 0.75, r);
+    }
+    return false;
+  }
   /** Nearest free point to x,z within max metres, or null. */
   nearestFree(x, z, max = 6) {
     if (this.roomy(this.ix(x), this.iz(z))) return { x, z };
