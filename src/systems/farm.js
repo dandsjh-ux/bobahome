@@ -11,11 +11,11 @@ import { defCrops, defFlowers, defHerbs, cropType } from './farm/cropmodels.js';
 import { defTrees, keepsakeModel, herbSpiral, HERB_SPOT, heapModel } from './farm/keepmodels.js';
 import { Pool } from './farm/pool.js';
 import { FM, markMat } from './farm/mats.js';
-import { Kit } from '../gfx/kit.js';
+import { soilGeo, soilTint } from './farm/earth.js';
 const TOOLS = { hoe: 'Hoe', can: 'Water', sickle: 'Sickle', axe: 'Axe', hammer: 'Hammer' }, LEVEL = ['Old', 'Copper', 'Silver', 'Starlight'];
 const MARK = { hoe: '#c98a5a', seed: '#8fd05a', can: '#6fb8ea', sickle: '#e9d25a', axe: '#e0a05a', hammer: '#b9b4c4', compost: '#a9764a', sprinkler: '#7fd0d8' };
 const MIXCOL = { 'red,white': 'pink', 'white,yellow': 'blue', 'red,yellow': 'pink', 'blue,red': 'purple', 'blue,pink': 'purple', 'blue,yellow': 'purple' };
-const DRY = '#ffffff', WET = '#8f7468';
+const SIDES = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 const around8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 export default {
   id: 'farm',
@@ -24,7 +24,7 @@ export default {
     G.farm = this; this.G = G; this.tool = 'paw'; this.q = []; this.things = new Map(); this.held = new Map(); this.keepObj = {}; this.T = new Tiles(this.s, G.state.seed || 1);
     this.group = new THREE.Group(); this.group.name = 'farm'; G.world.out.add(this.group); this.pool = new Pool(G, this.group);
     defObstacles(this.pool); defCrops(this.pool); defFlowers(this.pool); defHerbs(this.pool); defTrees(this.pool);
-    this.pool.def('soil', () => ({ geo: new Kit().at({ y: -0.03 }, (k) => { k.box(0.97, 0.12, 0.97, { color: '#8a5f45', top: '#a06f50', round: 0.055, noise: 0.06 }); for (const z of [-0.3, 0, 0.3]) k.box(0.86, 0.06, 0.17, { z, y: 0.1, color: '#94664a', top: '#b07c5a', round: 0.028, noise: 0.05 }); }).geo(), mat: FM.soil, tint: true, cast: false }));
+    this.pool.def('soil', () => ({ geo: soilGeo(10), far: soilGeo(4), mat: FM.soil, tint: true, cast: false }));
   },
   get s() { return this.G.state.farm; },
   start(G) {
@@ -74,11 +74,13 @@ export default {
   _y(x, z) { return this.G.world.height(x, z); },
   _showOb(o) { const oneD = o.w === 1 && o.d === 1, id = 'ob' + o.id, r = hash01('r', o.x, o.z); this.pool.put(id, `ob_${o.kind}${o.look}`, { x: o.cx, z: o.cz, y: this._y(o.cx, o.cz), ry: oneD ? r * 6.28 : o.turn ? Math.PI / 2 : (OBS[o.kind].turned ? 0 : Math.floor(r * 4) * Math.PI / 2), s: 0.92 + r * 0.16 }); if (OBS[o.kind].block) this.G.world.grid.block(id, { x: o.cx, z: o.cz, w: o.w * 0.82, d: o.d * 0.82 }); },
   _show(i) {
-    const T = this.T, x = tx(i) + 0.5, z = tz(i) + 0.5, y = this._y(x, z); if (T.soil[i]) this.pool.put('so' + i, 'soil', { x, z, y, tint: T.wet[i] ? WET : T.feed[i] ? '#d9c2ae' : DRY }); else this.pool.drop('so' + i);
+    const T = this.T, x = tx(i) + 0.5, z = tz(i) + 0.5, y = this._y(x, z); const was = this.pool.has('so' + i); if (T.soil[i]) this._earth(i); else this.pool.drop('so' + i); if (was !== !!T.soil[i]) for (const [a, b] of SIDES) { const j = idx(tx(i) + a, tz(i) + b); if (j >= 0 && this.pool.has('so' + j)) this._earth(j); }
     const c = T.crop[i]; if (c) { const id = CROP_LIST[c - 1], C = CROPS[id], k = T.age[i] / C.days, type = T.wild[i] && k < 1 ? 'cr_mystery' : T.age[i] === 0 ? 'cr_seed' : cropType(id, k >= 1 ? 3 : k < 0.45 ? 1 : 2); this.pool.put('cr' + i, type, { x, z, y: y + 0.06, ry: hash01('c', i) * 6.28, s: 0.94 + hash01('d', i) * 0.12 }); } else this.pool.drop('cr' + i);
     const f = this.s.flowers[i]; if (f) { const col = FLOWER_COLOURS.find((q) => q[0] === f.c)?.[2] || '#fff'; this.pool.put('fl' + i, f.a < 1 ? 'fl_sprout' : !this._bloom(f) ? (this.G.time.season === 3 && f.f !== 'snowdrop' ? 'fl_rest' : `fl_${f.f}1`) : `fl_${f.f}2`, { x, z, y, ry: hash01('f', i) * 6.28, s: 1.15, tint: col }); } else this.pool.drop('fl' + i);
     const p = this.things.get(i); if (p?.k === 'sp') this.pool.put('sp' + i, 'sp_' + p.p.k, { x, z, y: y + (T.soil[i] ? 0.06 : 0) }); else this.pool.drop('sp' + i);
   },
+  /** One tile of dug earth. It joins up with the soil beside it and frays into the grass on its open sides. */
+  _earth(i) { const T = this.T, x = tx(i), z = tz(i); let m = 0; SIDES.forEach(([a, b], k) => { const j = idx(x + a, z + b); if (j >= 0 && T.soil[j]) m |= 1 << k; }); this.pool.put('so' + i, 'soil', { x: x + 0.5, z: z + 0.5, y: this._y(x + 0.5, z + 0.5), tint: soilTint(T.wet[i], T.feed[i], m) }); },
   refreshAll() { for (let i = 0; i < SIZE; i++) if (this.T.soil[i] || this.s.flowers[i] || this.things.get(i)?.k === 'sp') this._show(i); for (const t of this.s.trees) this._showTree(t); },
   _bloom(f) { const s = this.G.time.season; return f.a >= 3 && (f.f === 'snowdrop' ? s === 3 || s === 0 : s !== 3); },
   _showGiant(g) { const x = g.x + 1.5, z = g.z + 1.5; this.pool.put('gi' + g.x + '_' + g.z, 'gi_' + g.c, { x, z, y: this._y(x, z) }); this.G.world.grid.block('gi' + g.x + '_' + g.z, { x, z, r: 1.05 }); },

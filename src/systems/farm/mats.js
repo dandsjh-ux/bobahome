@@ -1,6 +1,7 @@
 // Materials of the farm: plants that sway and take the season's colour, petals tinted per copy, soil, soft tile marks, tree tops that can fade.
 import * as THREE from 'three';
 import { patch } from '../../gfx/kit.js';
+import { soilMat, spray } from './earth.js';
 
 // Same movement as MAT.sway, plus parting round the bear. soft: how strongly.
 const SWAY = (soft = 1) => `{ vec4 o = vec4(0.,0.,0.,1.);
@@ -32,6 +33,8 @@ function keyTint(mat, name) {
       #endif`);
   }; const k = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => k + name; return mat;
 }
+let LEAFY, LEAFYFAR, SOIL;
+const bushMat = (cut) => thin(patch(lam({ map: spray(), alphaTest: cut ? 0.42 : 0 }), { key: 'fleafy' + (cut ? 1 : 0), vert: SWAY(0.3), snow: false, frag: SEASON + 'diffuseColor.rgb *= mix(vec3(1.), vec3(.8,.56,.5), clamp(1.-abs(uSeason-2.),0.,1.));\n' + SNOWDUST(0.9) }));
 export const FM = {
   /** Wild plants: long grass, brambles, leaves. */
   wild: thin(patch(lam({ side: THREE.DoubleSide }), { key: 'fwild', vert: SWAY(1), snow: false, frag: SEASON + SNOWDUST(0.7) })),
@@ -42,8 +45,12 @@ export const FM = {
   /** Crops: they belong to their season, so no season colour. */
   crop: thin(patch(lam({ side: THREE.DoubleSide }), { key: 'fcrop', vert: SWAY(0.8), snow: false, frag: SNOWDUST(0.3) })),
   flower: keyTint(thin(patch(lam({ side: THREE.DoubleSide }), { key: 'fflower', vert: SWAY(0.9), snow: false, frag: SNOWDUST(0.35) })), 'k'),
-  /** Tilled earth. The copy's colour darkens it when watered. */
-  soil: patch(lam(), { key: 'fsoil', snow: false, frag: `{ float n = sin(vWP.x*9.)*sin(vWP.z*11.+vWP.x*3.); float sn2 = uSnow*smoothstep(.2,.9,n*.5+.5)*smoothstep(.7,.95,normalize(vWN).y)*.55; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93,.95,1.), sn2); }` }),
+  /** Brambles: stiff canes and flat leaf cards cut out of a small picture. Made on first use, as it paints the picture. */
+  get leafy() { return (LEAFY ??= bushMat(true)); },
+  /** The same for bushes further off: painted leaves only, nothing to cut out, so hidden parts cost nothing. */
+  get leafyFar() { return (LEAFYFAR ??= bushMat(false)); },
+  /** Tilled earth: furrows, crumbs and ragged edges, see earth.js. */
+  get soil() { return (SOIL ??= soilMat()); },
   chip: patch(lam(), { key: 'fchip', snow: false }),
 };
 /** Tree tops: the copy's red channel is how solid it is, so trees between camera and bear can melt away. */

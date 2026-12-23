@@ -1,6 +1,7 @@
 // What the valley has grown over the homestead: long grass, brambles, stones, wood, boulders, old walls and giant roots.
 import { PK, FarPK, polar } from './shapes.js';
 import { FM } from './mats.js';
+import { withLeaves } from './earth.js';
 import { rng } from '../../core/util.js';
 
 /**
@@ -46,6 +47,17 @@ const moss = (k, r, o) => k.blob(r, { detail: 1, bump: 0.25, color: MOSS, top: '
 const rings = (k, r, y, o = {}) => k.cyl(r * 0.94, r * 0.94, 0.012, { y, color: WOOD, seg: 12, shade: 0, ...o }).cyl(r * 0.6, r * 0.6, 0.016, { y, color: '#cf9f66', seg: 12, shade: 0, ...o }).cyl(r * 0.26, r * 0.26, 0.02, { y, color: WOOD, seg: 10, shade: 0, ...o });
 const berry = (k, pts, col, r = 0.045) => k.dots(pts, r, col, { top: '#ffffff', shade: 0.5, seg: 6, s: 1 });
 
+/** The lumps a bush is made of: [x, y, z, radius, squash]. Uneven on purpose, so no two sides look the same. */
+const BUSH = {
+  bramble: (v) => [[[0, 0.3, 0, 0.37, 0.88], [0.22, 0.22, 0.12, 0.25, 0.9], [-0.2, 0.2, 0.16, 0.24, 0.85]], [[-0.06, 0.26, 0.02, 0.36, 0.8], [0.22, 0.32, -0.08, 0.25, 1], [-0.05, 0.18, 0.26, 0.22, 0.85]], [[0.05, 0.34, -0.04, 0.33, 1], [-0.24, 0.2, 0.02, 0.27, 0.85], [0.18, 0.18, 0.22, 0.24, 0.8]]][v],
+  thicket: (v) => (v ? [[-0.34, 0.5, -0.26, 0.56, 0.95], [0.4, 0.42, -0.3, 0.5, 0.9], [0.28, 0.4, 0.42, 0.5, 0.85], [-0.42, 0.34, 0.42, 0.44, 0.85], [0.04, 0.78, 0, 0.42, 0.85]] : [[0.32, 0.54, -0.24, 0.58, 0.95], [-0.42, 0.42, -0.34, 0.48, 0.9], [-0.3, 0.42, 0.38, 0.52, 0.85], [0.44, 0.32, 0.44, 0.42, 0.85], [-0.02, 0.74, 0.04, 0.44, 0.9]]),
+};
+const CARDS = { bramble: [22, 0.36, 0.7], thicket: [44, 0.5, 1.15] };
+/** The solid part of a bush, a little smaller than its leaves. */
+const body = (puffs, seed, big = 0.94) => { const k = new PK(); for (const q of puffs) k.blob(q[3] * big, { x: q[0], y: Math.max(-0.06, q[1] - q[3] * big * q[4]), z: q[2], s: [1, q[4], 1], detail: 1, bump: 0.34, seed: seed + q[0] * 9, color: '#4c8a3c', top: '#a4d868', shade: 0.5 }); return k.geo(); };
+/** Blackberries, some still red, tucked between the leaves. */
+const fruit = (k, R, puffs, n, v) => { for (let i = 0; i < n; i++) { const q = puffs[i % puffs.length], a = R() * 6.28, u = R.range(0.05, 0.75), s = Math.sqrt(1 - u * u) * 1.12, x = q[0] + Math.cos(a) * q[3] * s, y = q[1] + u * q[3] * q[4] * 1.1, z = q[2] + Math.sin(a) * q[3] * s; [[0, 0, 0], [0.045, -0.03, 0.02]].forEach(([p, w, e], j) => k.ball(0.034, { x: x + p, y: y + w, z: z + e, center: true, seg: 5, color: (i + j + v) % 3 ? '#3c2350' : '#b32f45', top: (i + j + v) % 3 ? '#7a5596' : '#e8697a', shade: 0.3 })); } };
+
 const MODEL = {
   grass(k, v) {
     const R = rng(11 + v); const tall = [0.62, 0.72, 0.58][v];
@@ -54,18 +66,15 @@ const MODEL = {
     if (v === 1) for (let i = 0; i < 6; i++) { const a = R() * 6.28, r = R() * 0.36, h = R.range(0.5, 0.78), c = R.pick(['#fff3d6', '#f7b7c8', '#ffd65c', '#b7a0e6']); k.cyl(0.008, 0.01, h, { x: Math.sin(a) * r, z: Math.cos(a) * r, seg: 4, color: GREEN }); k.at({ x: Math.sin(a) * r, y: h, z: Math.cos(a) * r, rx: 0.4 }, (q) => { for (let p = 0; p < 5; p++) q.ball(0.035, { x: Math.sin(p * 1.257) * 0.045, z: Math.cos(p * 1.257) * 0.045, s: [1, 0.5, 1], seg: 5, color: c, shade: 0 }); q.ball(0.026, { y: 0.008, seg: 5, color: '#f4b740' }); }); }
     if (v === 2) k.rosette(6, 0.17, 0.34, { r: 0.06, lean: 0.9, bend: 0.5, fold: 0.3, color: '#6aa84f', top: '#9ccf66', seed: v });
   },
-  bramble(k, v) {
-    const R = rng(31 + v); k.blob(0.34, { detail: 1, bump: 0.4, seed: v + 2, s: [1.15, 0.72, 1.1], color: '#4f7d3e', top: '#79ab52', shade: 0.45 });
-    for (let i = 0; i < 5; i++) { const a = i * 1.26 + R() * 0.7, r = R.range(0.3, 0.44), h = R.range(0.5, 0.74), b = a + 2.3 + R() * 0.7; const P = [[...polar(a, r * 0.95)], polar(a + 0.45, r * 0.6, h * 0.8), polar(b, 0.12, h), polar(b, r * 0.7, h * 0.7), polar(b + 0.1, r * 1.06, h * 0.22)]; k.tube(P, 0.022, { seg: 8, rad: 4, color: '#94566b', top: '#b9687c', shade: 0.2 });
-      for (let j = 1; j < 5; j++) { const p = P[j]; k.at({ x: p[0], y: p[1], z: p[2], ry: R() * 6.28 }, (q) => q.leaf(0.15, 0.17, { lean: 1, bend: 0.5, fold: 0.35, wide: 0.4, seg: 2, color: '#5b9447', top: '#92c763', shade: 0.15 })); } }
-    k.rosette(8, 0.15, 0.2, { r: 0.3, y: 0.2, lean: 0.8, bend: 0.6, fold: 0.3, seg: 2, color: '#548a41', top: '#8cc05c', seed: v + 4 });
-    for (let i = 0; i < 4; i++) { const p = polar(R() * 6.28, R.range(0.18, 0.36), R.range(0.34, 0.58)); berry(k, [[p[0], p[1], p[2]], [p[0] + 0.05, p[1] - 0.02, p[2] + 0.03], [p[0] + 0.01, p[1] - 0.06, p[2] + 0.03]], ['#5b3a86', '#c23a5c', '#7a2f5e'][v], 0.042); }
+  bramble(k, v, far) {
+    const R = rng(31 + v); 
+    if (!far) for (let i = 0; i < 2; i++) { const a = i * 2.7 + R() * 1.2, h = R.range(0.62, 0.74), b = a + R.range(0.5, 1.1); k.tube([polar(a, 0.12, 0.3), polar(a, 0.24, h), polar(b, 0.38, h * 0.82), polar(b + 0.15, 0.48, h * 0.45)], 0.012, { seg: 6, rad: 3, color: '#7a4a4a', top: '#a8656c', shade: 0.2 }); }
+    fruit(k, R, BUSH.bramble(v), far ? 1 : 3, v);
   },
-  thicket(k, v) {
-    const R = rng(71 + v); for (let i = 0; i < 4; i++) { const p = polar(i * 1.57 + 0.6, 0.45); k.blob(0.5, { x: p[0], z: p[2], detail: 1, bump: 0.35, seed: i + v, s: [1.05, 0.85 + (i % 2) * 0.25, 1], color: '#466f38', top: '#6f9f4b', shade: 0.5 }); }
-    for (let i = 0; i < 9; i++) { const a = i * 0.7 + R() * 0.5, r = R.range(0.7, 0.92), h = R.range(0.8, 1.2), b = a + 2.4 + R(); const P = [polar(a, r), polar(a + 0.4, r * 0.7, h * 0.75), polar(b, 0.2, h), polar(b, r * 0.7, h * 0.7), polar(b + 0.1, r, h * 0.2)]; k.tube(P, 0.034, { seg: 9, rad: 4, color: '#8a4c62', top: '#b9687c', shade: 0.2 });
-      for (let j = 1; j < 5; j++) for (let e = 0; e < 2; e++) { const p = P[j]; k.at({ x: p[0] + R.range(-0.08, 0.08), y: p[1], z: p[2] + R.range(-0.08, 0.08), ry: R() * 6.28 }, (q) => q.leaf(0.22, 0.25, { lean: 0.9, bend: 0.6, fold: 0.35, wide: 0.4, seg: 2, color: '#548a41', top: '#92c763', shade: 0.15 })); } }
-    for (let i = 0; i < 9; i++) { const p = polar(R() * 6.28, R.range(0.4, 0.8), R.range(0.5, 0.95)); berry(k, [p, [p[0] + 0.06, p[1] - 0.03, p[2] + 0.03], [p[0] + 0.01, p[1] - 0.08, p[2] + 0.03]], v ? '#c23a5c' : '#5b3a86', 0.052); }
+  thicket(k, v, far) {
+    const R = rng(71 + v); 
+    if (!far) for (let i = 0; i < 4; i++) { const a = i * 1.6 + R() * 0.9, h = R.range(1.1, 1.28), b = a + R.range(0.4, 0.9); k.tube([polar(a, 0.3, 0.6), polar(a, 0.5, h), polar(b, 0.78, h * 0.82), polar(b + 0.12, 0.94, h * 0.42)], 0.019, { seg: 7, rad: 3, color: '#74464a', top: '#a8656c', shade: 0.2 }); }
+    fruit(k, R, BUSH.thicket(v), far ? 3 : 7, v ? 1 : 0);
   },
   stone(k, v) {
     k.blob(0.31, { detail: 1, bump: 0.32, seed: v * 3 + 1, s: [1.12, 0.92, 0.95], color: ROCK, top: ROCK2, shade: 0.32, noise: 0.05 }).blob(0.18, { x: 0.28, z: 0.16, detail: 1, bump: 0.3, seed: v + 5, color: '#9b9289', top: '#c6bdb1' });
@@ -115,5 +124,9 @@ const MODEL = {
 };
 /** Register every look with the pool. */
 export function defObstacles(pool) {
-  for (const [id, o] of Object.entries(OBS)) for (let v = 0; v < o.looks; v++) pool.def(`ob_${id}${v}`, () => { const k = new PK(), f = new FarPK(); MODEL[id](k, v); MODEL[id](f, v); return { geo: k.geo(), far: f.geo(), mat: id === 'grass' ? FM.wild : o.leafy ? FM.stiff : FM.solid, cast: id !== 'grass' }; });
+  for (const [id, o] of Object.entries(OBS)) for (let v = 0; v < o.looks; v++) pool.def(`ob_${id}${v}`, () => {
+    const k = new PK(), f = new FarPK(), c = CARDS[id]; MODEL[id](k, v); MODEL[id](f, v, true); let geo = k.geo(), far = f.geo();
+    if (c) { const o = { seed: id + v, top: c[2], blossom: [0, 0.09, 0.04][v] }; const b = body(BUSH[id](v), v); geo = withLeaves(geo, b, BUSH[id](v), c[0], c[1], o); far = withLeaves(far, body(BUSH[id](v), v, 1.05), BUSH[id](v), 0, 0, o); }
+    return { geo, far, farMat: c && FM.leafyFar, mat: c ? FM.leafy : id === 'grass' ? FM.wild : o.leafy ? FM.stiff : FM.solid, cast: id !== 'grass' };
+  });
 }

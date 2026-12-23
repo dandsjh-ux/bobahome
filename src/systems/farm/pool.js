@@ -27,7 +27,7 @@ export class Pool {
   tint(id, r, g, b) { const it = this.items.get(id); if (!it || !it.c) return; it.c[0] = r; it.c[1] = g; it.c[2] = b; this._write(it); }
   _write(it) { const t = it.type; if (t.dirty || it.i < 0 || !it.mesh) return; const m = it.mesh; m.instanceMatrix.array.set(it.m, it.i * 16); m.instanceMatrix.needsUpdate = true; if (t.tint) { m.instanceColor.array.set(it.c, it.i * 3); m.instanceColor.needsUpdate = true; } }
   _mesh(t, geo, old, far) {
-    if (old) { old.removeFromParent(); old.dispose(); } const m = new THREE.InstancedMesh(geo, t.mat, t.cap); m.castShadow = far ? !!t.farCast : (t.cast ?? true); m.receiveShadow = t.receive ?? true; m.frustumCulled = false; m.name = 'farm_' + t.name; if (t.order) m.renderOrder = t.order;
+    if (old) { old.removeFromParent(); old.dispose(); } const m = new THREE.InstancedMesh(geo, (far && t.farMat) || t.mat, t.cap); m.castShadow = far ? !!t.farCast : (t.cast ?? true); m.receiveShadow = t.receive ?? true; m.frustumCulled = false; m.name = 'farm_' + t.name; if (t.order) m.renderOrder = t.order;
     if (t.tint) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.cap * 3), 3); this.group.add(m); return m;
   }
   _build(t) {
